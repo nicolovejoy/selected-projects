@@ -38,6 +38,9 @@ export function rootMetadata(locale: Locale): Metadata {
       siteName: site.title,
       type: "website",
       locale: locale === "fr" ? "fr_FR" : "en_US",
+      // Explicit on purpose: this block replaces the one app/opengraph-image.tsx
+      // fills in at the app root, so the file alone never reaches a page.
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: site.title }],
     },
     twitter: {
       card: "summary_large_image",
