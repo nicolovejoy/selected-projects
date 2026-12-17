@@ -28,14 +28,20 @@ export function counterpartPath(pathname: string): { locale: Locale; path: strin
   return { locale: "fr", path: localePath("fr", pathname) };
 }
 
-/** Format a date-ish string ("YYYY-MM-DD HH:MM:SS" UTC from SQLite, or ISO). */
+/**
+ * Format a date-ish string ("YYYY-MM-DD HH:MM:SS" UTC from SQLite, or ISO).
+ * The zone is always explicit, so output never depends on where this runs: a
+ * bare "YYYY-MM-DD" is already a calendar day and prints as is, and a timestamp
+ * prints as the Pacific day it fell on.
+ */
 export function formatDate(
   iso: string,
   locale: Locale,
   opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" },
 ): string {
   const normalized = /^\d{4}-\d{2}-\d{2} \d/.test(iso) ? iso.replace(" ", "T") + "Z" : iso;
-  return new Date(normalized).toLocaleDateString(intlTag[locale], opts);
+  const timeZone = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? "UTC" : "America/Los_Angeles";
+  return new Date(normalized).toLocaleDateString(intlTag[locale], { timeZone, ...opts });
 }
 
 /** "1 session" / "3 sessions". French treats 0 and 1 as singular (CLDR "one"). */
