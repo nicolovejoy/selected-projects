@@ -1,5 +1,11 @@
 # Home redesign for the job hunt (2026-11-06)
 
+Amended 2026-12-17: every project is a card. This replaces the featured/table split below and in the 2026-12-16 amendment.
+- All 13 projects use the same card in the same two-column grid. The table and the `home` frontmatter field are gone.
+- `rank` is now required and unique across all projects; `npm run check` enforces it. Order: the six from 2026-12-16, then the seven from the table.
+- One heading, "13 projects" / "13 projets", counted from the content.
+- A project with no picture (SkiTrack, Bakery Louise) shows its tagline in the picture area, and not again underneath.
+
 Amended 2026-12-16: fewer columns, bigger pictures. This replaces the featured and table lists, the grid and the seed ranks below.
 - Featured is six cards: MusicForge, Tideline, PRNTD, anomatom, L6, iBuild4You. Headings are "6 examples" / "6 exemples".
 - Grid is 1 column under 700px and 2 from 700px up, never more. Gaps and card type are larger to suit. The picture scales slightly on hover, only when reduced motion is not requested.

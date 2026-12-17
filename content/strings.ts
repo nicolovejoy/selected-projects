@@ -47,9 +47,7 @@ const en = {
     getInTouch: "Get in touch",
     github: "GitHub",
     linkedin: "LinkedIn",
-    featuredHeading: "6 examples",
-    shippedHeading: "other projects",
-    table: { project: "Project", state: "State", what: "What it does", facts: "Facts" },
+    projectsHeading: (n: number) => `${n} projects`,
     proof: {
       contributions: (n: number) => `${fmt(n, "en")} contributions in the past year`,
       repos: (n: number) => `${fmt(n, "en")} public repos`,
@@ -216,9 +214,7 @@ const fr: Strings = {
     getInTouch: "Nous écrire",
     github: "GitHub",
     linkedin: "LinkedIn",
-    featuredHeading: "6 exemples",
-    shippedHeading: "autres projets",
-    table: { project: "Projet", state: "État", what: "Ce que ça fait", facts: "Repères" },
+    projectsHeading: (n: number) => `${n} projets`,
     proof: {
       contributions: (n: number) => `${fmt(n, "fr")} contributions sur l’année écoulée`,
       repos: (n: number) => `${fmt(n, "fr")} dépôts publics`,
