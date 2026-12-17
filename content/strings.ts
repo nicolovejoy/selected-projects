@@ -47,7 +47,7 @@ const en = {
     getInTouch: "Get in touch",
     github: "GitHub",
     linkedin: "LinkedIn",
-    featuredHeading: "4 examples",
+    featuredHeading: "6 examples",
     shippedHeading: "other projects",
     table: { project: "Project", state: "State", what: "What it does", facts: "Facts" },
     proof: {
@@ -216,7 +216,7 @@ const fr: Strings = {
     getInTouch: "Nous écrire",
     github: "GitHub",
     linkedin: "LinkedIn",
-    featuredHeading: "4 exemples",
+    featuredHeading: "6 exemples",
     shippedHeading: "autres projets",
     table: { project: "Projet", state: "État", what: "Ce que ça fait", facts: "Repères" },
     proof: {
