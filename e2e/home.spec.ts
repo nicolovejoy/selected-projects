@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("home renders the claim and the four featured projects in order", async ({ page }) => {
+test("home renders the claim and the six featured projects in order", async ({ page }) => {
   const res = await page.goto("/");
   expect(res?.status()).toBe(200);
 
@@ -9,16 +9,18 @@ test("home renders the claim and the four featured projects in order", async ({ 
   ).toBeVisible();
 
   const names = page.locator("main a.group .font-serif");
-  await expect(names).toHaveText(["MusicForge", "Tideline", "Prompt Lab", "anomatom"]);
-
-  const firstRow = page.locator("main table tbody tr").first();
-  await expect(firstRow.getByRole("link", { name: "SkiTrack" })).toBeVisible();
+  await expect(names).toHaveText(["MusicForge", "Tideline", "PRNTD", "anomatom", "L6", "iBuild4You"]);
 
   await expect(page.getByRole("heading", { level: 2, name: "other projects", exact: true })).toBeVisible();
-  const rows = page.locator("main table tbody tr");
-  const count = await rows.count();
-  await expect(rows.nth(count - 2).getByRole("link", { name: "Rock Sculpture" })).toBeVisible();
-  await expect(rows.nth(count - 1).getByRole("link", { name: "Selected Projects" })).toBeVisible();
+  await expect(page.locator("main table tbody tr a")).toHaveText([
+    "SkiTrack",
+    "Split Recording",
+    "Prompt Lab",
+    "Raconte",
+    "Bakery Louise",
+    "Rock Sculpture",
+    "Selected Projects",
+  ]);
   await expect(page.getByText("Also here")).toHaveCount(0);
 
   for (const label of ["Music", "Art", "Products", "Tools"]) {
@@ -28,9 +30,9 @@ test("home renders the claim and the four featured projects in order", async ({ 
 
 test("a project name in the table links to its detail page", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "PRNTD", exact: true }).click();
-  await expect(page).toHaveURL(/\/projects\/prntd$/);
-  await expect(page.getByRole("heading", { level: 1, name: /prntd/i })).toBeVisible();
+  await page.getByRole("link", { name: "Prompt Lab", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects\/prompt-lab$/);
+  await expect(page.getByRole("heading", { level: 1, name: /prompt lab/i })).toBeVisible();
 });
 
 test("the claim and Get in touch sit above the fold on an iPhone", async ({ page }) => {

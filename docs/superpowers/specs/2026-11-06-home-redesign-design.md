@@ -1,5 +1,11 @@
 # Home redesign for the job hunt (2026-11-06)
 
+Amended 2026-12-16: fewer columns, bigger pictures. This replaces the featured and table lists, the grid and the seed ranks below.
+- Featured is six cards: MusicForge, Tideline, PRNTD, anomatom, L6, iBuild4You. Headings are "6 examples" / "6 exemples".
+- Grid is 1 column under 700px and 2 from 700px up, never more. Gaps and card type are larger to suit. The picture scales slightly on hover, only when reduced motion is not requested.
+- Table order: SkiTrack, Split Recording, Prompt Lab, Raconte, Bakery Louise, Rock Sculpture, Selected Projects, all with explicit ranks.
+- MusicForge's `cardImage` is a crop of the old screenshot to the title and first staves (`public/cards/musicforge-chart.jpg`).
+
 Amended 2026-11-07: heading renamed to 'selected projects'; the aside placement was removed and rocksculpture / selected-projects joined the table (ranks 7, 8).
 
 Audience and card choices come from the 2026-11-05 brief in `~/src/.handoff/selected-projects-split-recording.md`. Nico ruled on 2026-11-06: layout from mock B (https://claude.ai/artifact/MYEWviFZ8aQBw4JLtSFhD4), claim "Nico's agentic coding projects", no bio (LinkedIn carries that), byside dropped entirely, Tideline featured instead, anomatom featured with motion, detail and category pages restyled in the same round. Nico edits the copy in the source files himself; seed it from the brief and keep every line factual. No section intros, no labels that restate a heading.

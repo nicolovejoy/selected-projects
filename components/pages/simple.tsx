@@ -48,7 +48,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
       <h2 className="mt-[72px] mb-[22px] font-serif text-[26px] font-normal tracking-tight">
         {t.featuredHeading}
       </h2>
-      <div className="grid grid-cols-1 gap-7 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-4">
+      <div className="grid grid-cols-1 gap-x-9 gap-y-12 min-[700px]:grid-cols-2 min-[700px]:gap-y-16">
         {featured.map((e) => (
           <FeaturedCard key={e.project} entry={e} locale={locale} />
         ))}
