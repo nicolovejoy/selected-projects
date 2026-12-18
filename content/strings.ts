@@ -42,16 +42,13 @@ const en = {
   status: { live: "live", beta: "beta", alpha: "alpha", demo: "demo", concept: "concept" },
   home: {
     heading: "Nico’s agentic coding projects",
-    sub: "Nico Lovejoy, Seattle.",
     empty: "Nothing here yet — history is still syncing.",
     getInTouch: "Get in touch",
     github: "GitHub",
     linkedin: "LinkedIn",
-    projectsHeading: (n: number) => `${n} projects`,
     proof: {
       contributions: (n: number) => `${fmt(n, "en")} contributions in the past year`,
       repos: (n: number) => `${fmt(n, "en")} public repos`,
-      claudeCode: "daily with Claude Code since late 2025",
     },
   },
   tile: {
@@ -209,16 +206,13 @@ const fr: Strings = {
   status: { live: "en ligne", beta: "bêta", alpha: "alpha", demo: "démo", concept: "concept" },
   home: {
     heading: "Les projets de Nico en développement agentique",
-    sub: "Nico Lovejoy, Seattle.",
     empty: "Rien ici pour l’instant — l’historique est en cours de synchronisation.",
     getInTouch: "Nous écrire",
     github: "GitHub",
     linkedin: "LinkedIn",
-    projectsHeading: (n: number) => `${n} projets`,
     proof: {
       contributions: (n: number) => `${fmt(n, "fr")} contributions sur l’année écoulée`,
       repos: (n: number) => `${fmt(n, "fr")} dépôts publics`,
-      claudeCode: "chaque jour avec Claude Code depuis fin 2025",
     },
   },
   tile: {
