@@ -245,7 +245,7 @@ const fr: Strings = {
     summaryLine: {
       kind: (category: string, status: string) => `${category}, ${status}.`,
       latest: (date: string, sessions: string) =>
-        `Dernier compte rendu semaine du ${date}, à partir de ${sessions}.`,
+        `Dernier compte rendu : semaine du ${date}, à partir de ${sessions}.`,
     },
     visitSite: "Voir le site ↗",
     codeOnGithub: "code sur github ↗",
