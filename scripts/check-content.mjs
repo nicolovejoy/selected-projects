@@ -4,7 +4,7 @@ import path from "node:path";
 
 const ALLOWED_STATUS = new Set(["live", "beta", "alpha", "demo", "concept"]);
 const ALLOWED_CATEGORY = new Set(["music", "art", "products", "tools"]);
-const ALLOWED_HOME = new Set(["featured", "list"]);
+const rankOwner = new Map();
 const errors = [];
 const expect = (cond, msg) => {
   if (!cond) errors.push(msg);
@@ -78,18 +78,15 @@ for (const file of projectFiles) {
       expect(!!meta.url, `${fullPath}: embed: true requires url`);
     }
   }
-  if (meta.home !== undefined) {
-    expect(
-      ALLOWED_HOME.has(meta.home),
-      `${fullPath}: home "${meta.home}" not in {${[...ALLOWED_HOME].join(", ")}}`,
-    );
-  }
-  if (meta.rank !== undefined) {
-    expect(
-      Number.isInteger(meta.rank) && meta.rank > 0,
-      `${fullPath}: rank "${meta.rank}" must be a positive integer`,
-    );
-  }
+  expect(
+    Number.isInteger(meta.rank) && meta.rank > 0,
+    `${fullPath}: rank "${meta.rank}" must be a positive integer`,
+  );
+  expect(
+    !rankOwner.has(meta.rank),
+    `${fullPath}: rank ${meta.rank} is already used by ${rankOwner.get(meta.rank)}`,
+  );
+  rankOwner.set(meta.rank, slug);
   if (meta.hard !== undefined) {
     expect(typeof meta.hard === "string" && meta.hard.trim(), `${fullPath}: hard must be a non-empty string`);
   }

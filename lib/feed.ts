@@ -159,17 +159,10 @@ async function toHomeEntry(p: Project): Promise<HomeEntry> {
   };
 }
 
-/** Home page groups in display order. Same `hours` outer lifetime as the feed,
+/** Home page projects in display order. Same `hours` outer lifetime as the feed,
  *  for the same reason: one failed OG scrape must not shorten the shell. */
-export async function getHomeEntries(
-  locale: Locale = "en",
-): Promise<{ featured: HomeEntry[]; list: HomeEntry[] }> {
+export async function getHomeEntries(locale: Locale = "en"): Promise<HomeEntry[]> {
   "use cache";
   cacheLife("hours");
-  const g = homeProjects(locale);
-  const [featured, list] = await Promise.all([
-    Promise.all(g.featured.map(toHomeEntry)),
-    Promise.all(g.list.map(toHomeEntry)),
-  ]);
-  return { featured, list };
+  return Promise.all(homeProjects(locale).map(toHomeEntry));
 }

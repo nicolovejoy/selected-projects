@@ -7,8 +7,7 @@ import type { MDXContent } from "mdx/types";
 import { getHomeEntries } from "@/lib/feed";
 import { getSessionUser } from "@/lib/auth";
 import { Hero } from "@/components/home/hero";
-import { FeaturedCard } from "@/components/home/featured-card";
-import { ProjectTable } from "@/components/home/project-table";
+import { ProjectCard } from "@/components/home/project-card";
 import { MachineNote } from "@/components/machine-note";
 import { strings } from "@/content/strings";
 import { localePath, type Locale } from "@/lib/i18n";
@@ -38,7 +37,7 @@ const docs: Record<"about" | "lessons", Record<Locale, Doc>> = {
 // scripts/nav-cost.mjs is the check for this route instead.
 // content/home.mdx (and fr/) is no longer rendered; the copy is in strings.home.
 export async function HomeView({ locale }: { locale: Locale }) {
-  const { featured, list } = await getHomeEntries(locale);
+  const entries = await getHomeEntries(locale);
   const t = strings[locale].home;
 
   return (
@@ -46,18 +45,13 @@ export async function HomeView({ locale }: { locale: Locale }) {
       <Hero locale={locale} />
 
       <h2 className="mt-[72px] mb-[22px] font-serif text-[26px] font-normal tracking-tight">
-        {t.featuredHeading}
+        {t.projectsHeading(entries.length)}
       </h2>
       <div className="grid grid-cols-1 gap-x-9 gap-y-12 min-[700px]:grid-cols-2 min-[700px]:gap-y-16">
-        {featured.map((e) => (
-          <FeaturedCard key={e.project} entry={e} locale={locale} />
+        {entries.map((e) => (
+          <ProjectCard key={e.project} entry={e} locale={locale} />
         ))}
       </div>
-
-      <h2 className="mt-[72px] mb-[22px] font-serif text-[26px] font-normal tracking-tight">
-        {t.shippedHeading}
-      </h2>
-      <ProjectTable entries={list} locale={locale} />
     </div>
   );
 }

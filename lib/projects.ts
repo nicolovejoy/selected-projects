@@ -61,10 +61,8 @@ export type ProjectMeta = {
   /** Made through iBuild4You. Listed in the grid on the ibuild4you page and
    *  labelled in the detail header. Absent = false. */
   ibuild4you?: boolean;
-  /** Where the project sits on the home page. Absent = "list". */
-  home?: HomePlacement;
-  /** Order within its home group, ascending; unranked sorts last. */
-  rank?: number;
+  /** Position on the home page, ascending. Unique, checked in check-content.mjs. */
+  rank: number;
   /** One sentence: the part that took real work. */
   hard?: string;
   /** Short facts, shown as a mono row. */
@@ -72,8 +70,6 @@ export type ProjectMeta = {
   /** Looping card video under public/ (.mp4 or .webm). */
   cardVideo?: string;
 };
-
-export type HomePlacement = "featured" | "list";
 
 export function projectHistoryKey(p: { slug: string; historyKey?: string }): string {
   return p.historyKey ?? p.slug;
@@ -153,18 +149,9 @@ export function localizedProjects(locale: Locale): Project[] {
   return projects.map((p) => getProject(p.slug, locale)!);
 }
 
-/** Home-page groups, each sorted by `rank` ascending (unranked last, stable). */
-export function homeProjects(locale: Locale = "en"): {
-  featured: Project[];
-  list: Project[];
-} {
-  const out = { featured: [] as Project[], list: [] as Project[] };
-  for (const p of localizedProjects(locale)) out[p.home ?? "list"].push(p);
-  const byRank = (a: Project, b: Project) =>
-    (a.rank ?? Infinity) === (b.rank ?? Infinity) ? 0 : (a.rank ?? Infinity) - (b.rank ?? Infinity);
-  out.featured.sort(byRank);
-  out.list.sort(byRank);
-  return out;
+/** Every project, in home-page order: `rank` ascending. */
+export function homeProjects(locale: Locale = "en"): Project[] {
+  return localizedProjects(locale).sort((a, b) => a.rank - b.rank);
 }
 
 /** Projects built through iBuild4You, localized, in `projects` order. */
