@@ -8,12 +8,10 @@ import { localePath, type Locale } from "@/lib/i18n";
 const btn =
   "rounded-[2px] border border-neutral-900 px-3.5 py-[9px] text-sm hover:underline hover:underline-offset-[3px]";
 
-function Caption({ locale, children }: { locale: Locale; children?: React.ReactNode }) {
-  const t = strings[locale].home;
+function Caption({ children }: { children?: React.ReactNode }) {
   return (
     <div className="mt-2.5 flex flex-wrap justify-between gap-x-3 gap-y-1 font-mono text-xs text-neutral-500 tabular-nums">
       {children}
-      <span>{t.proof.claudeCode}</span>
       <a
         href="https://github.com/nicolovejoy"
         className="border-b border-neutral-200 text-neutral-600"
@@ -27,13 +25,13 @@ function Caption({ locale, children }: { locale: Locale; children?: React.ReactN
 async function ProofCalendar({ locale }: { locale: Locale }) {
   const t = strings[locale].home;
   const [contrib, repos] = await Promise.all([getUserContributions(), getPublicRepoCount()]);
-  if (!contrib) return <Caption locale={locale} />;
+  if (!contrib) return <Caption />;
   const weeks = contrib.weeks.slice(-52);
   const contributions = t.proof.contributions(contrib.total);
   return (
     <>
       <ContributionCalendar weeks={weeks} locale={locale} caption={contributions} fill />
-      <Caption locale={locale}>
+      <Caption>
         <span>{contributions}</span>
         {repos !== null && <span>{t.proof.repos(repos)}</span>}
       </Caption>
@@ -59,7 +57,6 @@ export function Hero({ locale }: { locale: Locale }) {
         <h1 className="m-0 font-serif text-[clamp(30px,4.2vw,46px)] leading-[1.1] font-normal tracking-tight text-balance">
           {t.heading}
         </h1>
-        <p className="mt-4 max-w-[44ch] text-neutral-600">{t.sub}</p>
         <div className="mt-[22px] flex flex-wrap gap-2.5">
           <Link
             href={localePath(locale, "/connect")}

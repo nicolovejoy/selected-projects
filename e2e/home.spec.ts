@@ -8,7 +8,6 @@ test("home renders the claim and every project as a card, in order", async ({ pa
     page.getByRole("heading", { level: 1, name: "Nico’s agentic coding projects" }),
   ).toBeVisible();
 
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["13 projects"]);
   await expect(page.locator("main a.group [data-name]")).toHaveText([
     "MusicForge",
     "Tideline",

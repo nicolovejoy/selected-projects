@@ -38,16 +38,11 @@ const docs: Record<"about" | "lessons", Record<Locale, Doc>> = {
 // content/home.mdx (and fr/) is no longer rendered; the copy is in strings.home.
 export async function HomeView({ locale }: { locale: Locale }) {
   const entries = await getHomeEntries(locale);
-  const t = strings[locale].home;
-
   return (
     <div className="mx-auto max-w-[1040px] px-5 pb-4">
       <Hero locale={locale} />
 
-      <h2 className="mt-[72px] mb-[22px] font-serif text-[26px] font-normal tracking-tight">
-        {t.projectsHeading(entries.length)}
-      </h2>
-      <div className="grid grid-cols-1 gap-x-9 gap-y-12 min-[700px]:grid-cols-2 min-[700px]:gap-y-16">
+      <div className="mt-[72px] grid grid-cols-1 gap-x-9 gap-y-12 min-[700px]:grid-cols-2 min-[700px]:gap-y-16">
         {entries.map((e) => (
           <ProjectCard key={e.project} entry={e} locale={locale} />
         ))}
