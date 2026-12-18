@@ -188,7 +188,7 @@ export type Strings = typeof en;
 const fr: Strings = {
   site: {
     title: "the piano house project",
-    tagline: "Les projets de Nico en programmation agentique",
+    tagline: "Les projets de Nico en développement agentique",
     description:
       "Un journal vivant, mis à jour automatiquement, de ce que Nico construit.",
     footerTagline: "the piano house project",
@@ -210,7 +210,7 @@ const fr: Strings = {
   categories: { music: "Musique", art: "Art", products: "Produits", tools: "Outils" },
   status: { live: "en ligne", beta: "bêta", alpha: "alpha", demo: "démo", concept: "concept" },
   home: {
-    heading: "Les projets de Nico en programmation agentique",
+    heading: "Les projets de Nico en développement agentique",
     sub: "Nico Lovejoy, Seattle.",
     empty: "Rien ici pour l’instant — l’historique est en cours de synchronisation.",
     getInTouch: "Nous écrire",
