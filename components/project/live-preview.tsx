@@ -161,10 +161,11 @@ function LayoutInner({
 
   useEffect(() => {
     if (!open) return;
-    setTimedOut(false);
     timerRef.current = setTimeout(() => setTimedOut(true), LOAD_TIMEOUT_MS);
+    // The reset happens on close, so the next open starts clean.
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      setTimedOut(false);
     };
   }, [open]);
 
