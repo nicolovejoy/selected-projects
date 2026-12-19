@@ -1,5 +1,7 @@
-const frame =
-  "aspect-[1200/630] w-full max-w-full overflow-hidden rounded-[2px] border border-neutral-200 bg-neutral-50";
+const base = "aspect-[1200/630] w-full max-w-full overflow-hidden bg-neutral-50";
+const framed = `${base} rounded-[2px] border border-neutral-200`;
+// Inside a bordered card: the card draws the outline, the picture only a rule below.
+const flushed = `${base} border-b border-neutral-200`;
 
 /**
  * Card image area: looping video if set (poster only under reduced motion),
@@ -9,11 +11,14 @@ export function CardMedia({
   project,
   image,
   className = "",
+  flush = false,
 }: {
   project: { tagline: string; cardImage?: string | null; cardVideo?: string | null };
   image: string | null;
   className?: string;
+  flush?: boolean;
 }) {
+  const frame = flush ? flushed : framed;
   const poster = project.cardImage ?? image ?? undefined;
   if (project.cardVideo) {
     return (
