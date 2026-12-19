@@ -34,7 +34,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Anonymous GitHub API calls from shared runner IPs get rate-limited (403),
+      # which hides the "code on github" link and fails project-detail.spec.ts.
       - run: npm run test:e2e
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

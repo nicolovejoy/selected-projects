@@ -164,6 +164,8 @@ export async function ProjectView({
 
       <CollapsibleSection title={t.sections.about} defaultOpen>
         <article className="prose prose-stone dark:prose-invert prose-lg max-w-none">
+          {/* Body is a compiled MDX module picked from a static map, not a component made here. */}
+          {/* eslint-disable-next-line react-hooks/static-components */}
           <Body />
         </article>
       </CollapsibleSection>
