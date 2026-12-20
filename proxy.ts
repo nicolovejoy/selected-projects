@@ -16,6 +16,9 @@ export function proxy(request: NextRequest) {
   return NextResponse.rewrite(new URL("/_unknown-project", request.url));
 }
 
+// One entry per locale prefix in lib/i18n.ts. Literals on purpose: Next reads
+// the matcher statically at build time and ignores computed values.
+// `npm run check` fails if a locale's entry is missing.
 export const config = {
   matcher: ["/projects/:slug", "/fr/projects/:slug"],
 };

@@ -172,6 +172,7 @@ const routeFiles = (dir, skip) =>
 
 const proxySource = readFileSync("proxy.ts", "utf8");
 const stringsSource = readFileSync("content/strings.ts", "utf8");
+const notFoundSource = readFileSync("app/global-not-found.tsx", "utf8");
 
 // Mirror checks, once per translated locale. A missing piece would silently
 // fall back to the default language (or 404) under the locale's prefix, which
@@ -223,6 +224,12 @@ for (const locale of translatedLocales) {
   for (const file of routes) {
     expect(defaultRoutes.includes(file), `${root}/${file}: no ${routeRoot(defaultLocale)}/${file} to mirror`);
   }
+
+  // The 404 page for unmatched URLs links to every language's home by hand.
+  expect(
+    notFoundSource.includes(`href="${pathPrefix[locale]}"`),
+    `app/global-not-found.tsx: missing a home link to "${pathPrefix[locale]}"`,
+  );
 
   // Strings block (tsc checks its keys; this catches the block missing outright).
   expect(
