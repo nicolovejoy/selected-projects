@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { MDXContent } from "mdx/types";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ConnectForm } from "@/components/connect/form";
 import { SignInForm } from "@/components/signin/form";
 import { getSessionUser } from "@/lib/auth";
 import { projects } from "@/lib/projects";
 import { strings } from "@/content/strings";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localePath, pageAlternates, type Locale } from "@/lib/i18n";
 import ConnectEn, { metadata as connectEnMeta } from "@/content/connect.mdx";
 import ConnectFr, { metadata as connectFrMeta } from "@/content/fr/connect.mdx";
 import ConnectEs, { metadata as connectEsMeta } from "@/content/es/connect.mdx";
@@ -20,8 +21,11 @@ const connectDocs: Record<Locale, { Body: MDXContent; meta: Meta }> = {
 
 const projectOptions = projects.map(({ slug, name }) => ({ slug, name }));
 
-export function connectMetadata(locale: Locale) {
-  return { title: `${connectDocs[locale].meta.title} — ${strings[locale].site.title}` };
+export function connectMetadata(locale: Locale): Metadata {
+  return {
+    title: `${connectDocs[locale].meta.title} — ${strings[locale].site.title}`,
+    alternates: pageAlternates(locale, "/connect"),
+  };
 }
 
 export async function ConnectView({ locale }: { locale: Locale }) {
@@ -40,8 +44,8 @@ export async function ConnectView({ locale }: { locale: Locale }) {
   );
 }
 
-export function signinMetadata(locale: Locale) {
-  return { title: strings[locale].signin.metaTitle };
+export function signinMetadata(locale: Locale): Metadata {
+  return { title: strings[locale].signin.metaTitle, alternates: pageAlternates(locale, "/signin") };
 }
 
 export async function SignInView({

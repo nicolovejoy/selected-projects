@@ -1,6 +1,8 @@
 import { CategoryView, categoryMetadata } from "@/components/pages/category";
 
-export const metadata = categoryMetadata("products", "fr");
+export function generateMetadata() {
+  return categoryMetadata("products", "fr");
+}
 
 export default function Page() {
   return <CategoryView category="products" locale="fr" />;

@@ -1,6 +1,8 @@
 import { ConnectView, connectMetadata } from "@/components/pages/forms";
 
-export const metadata = connectMetadata("es");
+export function generateMetadata() {
+  return connectMetadata("es");
+}
 
 export default function Page() {
   return <ConnectView locale="es" />;

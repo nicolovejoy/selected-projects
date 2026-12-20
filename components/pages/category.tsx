@@ -6,10 +6,13 @@ import { categoryLabel, type ProjectCategory } from "@/lib/projects";
 import { getGroupedFeed } from "@/lib/feed";
 import { FeedCard } from "@/components/feed-card";
 import { strings } from "@/content/strings";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localePath, pageAlternates, type Locale } from "@/lib/i18n";
 
 export function categoryMetadata(category: ProjectCategory, locale: Locale): Metadata {
-  return { title: `${categoryLabel(category, locale)} — ${strings[locale].site.title}` };
+  return {
+    title: `${categoryLabel(category, locale)} — ${strings[locale].site.title}`,
+    alternates: pageAlternates(locale, `/${category}`),
+  };
 }
 
 // Each category is its own static route folder (app/(en)/music, …) rather than

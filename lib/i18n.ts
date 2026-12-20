@@ -73,6 +73,35 @@ export function alternatePaths(pathname: string): { locale: Locale; path: string
     .map((locale) => ({ locale, path: localePath(locale, current.path) }));
 }
 
+/** Canonical origin for absolute URLs in metadata. The apex 307s to www. */
+export const siteOrigin = "https://www.pianohouseproject.org";
+
+/**
+ * hreflang alternates for one page, as absolute URLs: every locale, plus
+ * `x-default` pointing at the default locale's URL. Takes the pathname in any
+ * language ("/about" or "/fr/about" give the same answer).
+ */
+export function hreflangAlternates(pathname: string): Record<Locale | "x-default", string> {
+  const { path } = splitLocalePath(pathname);
+  const url = (locale: Locale) => `${siteOrigin}${localePath(locale, path)}`;
+  return {
+    ...(Object.fromEntries(locales.map((l) => [l, url(l)])) as Record<Locale, string>),
+    "x-default": url(defaultLocale),
+  };
+}
+
+/**
+ * The `alternates` block of a page's metadata: a self-referencing canonical and
+ * the hreflang set. `path` is the unprefixed (default-locale) path.
+ */
+export function pageAlternates(
+  locale: Locale,
+  path: string,
+): { canonical: string; languages: Record<string, string> } {
+  const languages = hreflangAlternates(path);
+  return { canonical: languages[locale], languages };
+}
+
 /**
  * Format a date-ish string ("YYYY-MM-DD HH:MM:SS" UTC from SQLite, or ISO).
  * The zone is always explicit, so output never depends on where this runs: a

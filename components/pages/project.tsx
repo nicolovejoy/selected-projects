@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { builtWithIbuild4you, getProject, getProjectBody, projectHistoryKey, projects } from "@/lib/projects";
 import { strings } from "@/content/strings";
-import { formatDate, localePath, plural, type Locale } from "@/lib/i18n";
+import { formatDate, localePath, pageAlternates, plural, type Locale } from "@/lib/i18n";
 import { getProjectHistory } from "@/lib/history";
 import { getCommitActivity, getPublicRepo } from "@/lib/github";
 import { getSessionUser, isAdmin } from "@/lib/auth";
@@ -44,13 +45,17 @@ export function projectStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-export async function projectMetadata(params: Promise<{ slug: string }>, locale: Locale) {
+export async function projectMetadata(
+  params: Promise<{ slug: string }>,
+  locale: Locale,
+): Promise<Metadata> {
   const { slug } = await params;
   const project = getProject(slug, locale);
   if (!project) return {};
   return {
     title: `${project.name} — ${strings[locale].site.title}`,
     description: project.tagline,
+    alternates: pageAlternates(locale, `/projects/${project.slug}`),
   };
 }
 
