@@ -30,6 +30,7 @@ Copy `content/fr/` and translate:
 - `home.mdx`, `about.mdx`, `connect.mdx`, `vibe-coding-lessons.mdx`.
 - `projects/<slug>.mdx` for every file in `content/projects/`. Each exports only `metadata = { tagline }` (plus optional `hard`, `facts`) and the translated body; name, status, url and the rest come from the English file.
 - Links inside the MDX point at `/es/...`.
+- Once the translations are in, record that they match the English: `npm run stamp -- es` writes `content/es/source-hashes.json`. `npm run check` fails until every file is stamped, and again whenever an English file changes after its stamp (see "Keeping the French current" in `docs/editing.md`).
 
 ## 4. The route group: `app/(es)/`
 
@@ -62,7 +63,6 @@ tsc fails on a missing block; `npm run check` fails on a missing project import.
 ## Not handled yet
 
 - `hreflang` / `alternates.languages` metadata (not present for French either).
-- The stale-translation check (`lib/fr-source-hash.mjs`, `content/fr/source-hashes.json`, `npm run fr:stamp`) covers French only. A new language's files are checked for presence, not for staleness, until that check takes a locale.
 - `e2e/` has French-specific specs only; add a spec for the new language.
 - Emails, the post-sign-in redirect, the OG card and the 404 page for unmatched URLs stay in English (see `docs/editing.md`).
 - prompt-lab's French glossary (`prompt-lab/workflow/localization/fr-glossary.md`) has no counterpart for other languages.

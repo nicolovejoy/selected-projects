@@ -10,7 +10,7 @@
  *
  * Adding a language: docs/adding-a-locale.md. Every per-locale map below is a
  * Record<Locale, …>, so a new entry in `locales` fails tsc until each is filled.
- * scripts/check-content.mjs reads `locales`, `defaultLocale` and `pathPrefix`
+ * lib/locales.mjs (for the plain-Node scripts) reads `locales`, `defaultLocale` and `pathPrefix`
  * from this file as text, so keep those three as plain literals.
  */
 

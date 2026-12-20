@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
+import { readLocales } from "../lib/locales.mjs";
 import {
-  MANIFEST_PATH,
   TRANSLATED_FIELDS,
-  frTwinOf,
   listTwinnedSources,
+  manifestPath,
   parseMdx,
   readManifest,
   sourceHash,
-} from "../lib/fr-source-hash.mjs";
+  twinOf,
+} from "../lib/source-hash.mjs";
 
 const ALLOWED_STATUS = new Set(["live", "beta", "alpha", "demo", "concept"]);
 const ALLOWED_CATEGORY = new Set(["music", "art", "products", "tools"]);
@@ -19,18 +20,8 @@ const expect = (cond, msg) => {
   if (!cond) errors.push(msg);
 };
 
-// The locale list lives in lib/i18n.ts (TypeScript); read the three literals
-// this script needs as text, the same way lib/project-slugs.ts is read below.
-const i18nSource = readFileSync("lib/i18n.ts", "utf8");
-const i18nLiteral = (name) => {
-  const m = i18nSource.match(new RegExp(`export const ${name}\\b[^=]*= ([^;]+);`));
-  if (!m) throw new Error(`lib/i18n.ts: could not read \`${name}\``);
-  return (0, eval)(`(${m[1].replace(/\s+(as const|satisfies \w+)\s*$/, "")})`);
-};
-const locales = i18nLiteral("locales");
-const defaultLocale = i18nLiteral("defaultLocale");
-const pathPrefix = i18nLiteral("pathPrefix");
-const translatedLocales = locales.filter((l) => l !== defaultLocale);
+// The locale list, read from lib/i18n.ts.
+const { locales, defaultLocale, pathPrefix, translatedLocales } = readLocales();
 /** Where a locale's routes live: app/(en), app/(fr)/fr. */
 const routeRoot = (locale) => `app/(${locale})${pathPrefix[locale]}`;
 
@@ -247,46 +238,50 @@ for (const locale of translatedLocales) {
   );
 }
 
-// French staleness: the manifest records a hash of the translatable part of
-// each English file as of the last time its French twin was brought up to
-// date. A different hash now means the English moved and the French did not.
-const stamped = readManifest();
-const twinned = listTwinnedSources();
-for (const file of twinned) {
-  const fr = frTwinOf(file);
-  let frMeta = {};
-  try {
-    frMeta = parseMdx(readFileSync(fr, "utf8")).meta;
-  } catch (err) {
-    errors.push(`${fr}: failed to parse metadata (${err.message})`);
+// Staleness, once per translated locale: its manifest records a hash of the
+// translatable part of each English file as of the last time that locale's
+// twin was brought up to date. A different hash now means the English moved
+// and the translation did not.
+for (const locale of translatedLocales) {
+  const manifest = manifestPath(locale);
+  const stamped = readManifest(locale);
+  const twinned = listTwinnedSources(locale);
+  for (const file of twinned) {
+    const twin = twinOf(file, locale);
+    let twinMeta = {};
+    try {
+      twinMeta = parseMdx(readFileSync(twin, "utf8")).meta;
+    } catch (err) {
+      errors.push(`${twin}: failed to parse metadata (${err.message})`);
+    }
+    for (const key of Object.keys(twinMeta)) {
+      expect(
+        TRANSLATED_FIELDS.includes(key),
+        `${twin}: frontmatter field "${key}" is not in TRANSLATED_FIELDS (lib/source-hash.mjs); add it there so English edits to it are tracked, then run \`npm run stamp -- ${locale}\``,
+      );
+    }
+    let current;
+    try {
+      current = sourceHash(readFileSync(file, "utf8"));
+    } catch {
+      continue; // unparseable English metadata is already reported above
+    }
+    if (stamped[file] === undefined) {
+      errors.push(
+        `${file}: no hash in ${manifest}. Check that ${twin} matches the English, then run \`npm run stamp -- ${locale} ${file}\``,
+      );
+    } else if (stamped[file] !== current) {
+      errors.push(
+        `${file}: English changed since ${twin} was last stamped. Update it, then run \`npm run stamp -- ${locale} ${file}\``,
+      );
+    }
   }
-  for (const key of Object.keys(frMeta)) {
+  for (const file of Object.keys(stamped)) {
     expect(
-      TRANSLATED_FIELDS.includes(key),
-      `${fr}: frontmatter field "${key}" is not in TRANSLATED_FIELDS (lib/fr-source-hash.mjs); add it there so English edits to it are tracked, then run \`npm run fr:stamp\``,
+      twinned.includes(file),
+      `${manifest}: entry "${file}" has no English file with a twin in content/${locale}/; run \`npm run stamp -- ${locale}\` to drop it`,
     );
   }
-  let current;
-  try {
-    current = sourceHash(readFileSync(file, "utf8"));
-  } catch {
-    continue; // unparseable English metadata is already reported above
-  }
-  if (stamped[file] === undefined) {
-    errors.push(
-      `${file}: no hash in ${MANIFEST_PATH}. Check that ${fr} matches the English, then run \`npm run fr:stamp -- ${file}\``,
-    );
-  } else if (stamped[file] !== current) {
-    errors.push(
-      `${file}: English changed since the French was last stamped. Update ${fr}, then run \`npm run fr:stamp -- ${file}\``,
-    );
-  }
-}
-for (const file of Object.keys(stamped)) {
-  expect(
-    twinned.includes(file),
-    `${MANIFEST_PATH}: entry "${file}" has no English file with a French twin; run \`npm run fr:stamp\` to drop it`,
-  );
 }
 
 if (errors.length) {

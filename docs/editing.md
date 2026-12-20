@@ -55,7 +55,9 @@ npm run fr:stamp -- content/projects/prntd.mdx
 
 `npm run fr:stamp` with no path stamps every file. A stamp is a claim that the French matches the English, and nothing verifies the claim, so stamp only what you have actually looked at. If the English edit needs no French change (a typo fix, say), stamping alone is correct.
 
-The list of translated fields is `TRANSLATED_FIELDS` in `lib/fr-source-hash.mjs`. `check` fails if a French file uses a frontmatter field that is not on it. The manifest is not page content; nothing on the site reads it.
+`npm run fr:stamp` is shorthand for `npm run stamp -- fr`; every translated language has its own manifest (`content/<locale>/source-hashes.json`) and is stamped separately, because a stamp is a claim about one translation.
+
+The list of translated fields is `TRANSLATED_FIELDS` in `lib/source-hash.mjs`. `check` fails if a French file uses a frontmatter field that is not on it. The manifest is not page content; nothing on the site reads it.
 
 ## What you generally don't edit
 
