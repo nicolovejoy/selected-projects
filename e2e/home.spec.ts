@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { projectNamesByRank } from "./projects";
 
 test("home renders the claim and every project as a card, in order", async ({ page }) => {
   const res = await page.goto("/");
@@ -8,21 +9,11 @@ test("home renders the claim and every project as a card, in order", async ({ pa
     page.getByRole("heading", { level: 1, name: "Nico’s agentic coding projects" }),
   ).toBeVisible();
 
-  await expect(page.locator("main a.group [data-name]")).toHaveText([
-    "MusicForge",
-    "Tideline",
-    "PRNTD",
-    "anomatom",
-    "L6",
-    "iBuild4You",
-    "SkiTrack",
-    "Split Recording",
-    "Prompt Lab",
-    "Raconte",
-    "Bakery Louise",
-    "Rock Sculpture",
-    "Selected Projects",
-  ]);
+  // One card per project file, in rank order, straight from the frontmatter.
+  const expected = projectNamesByRank();
+  const cards = page.locator("main a.group [data-name]");
+  await expect(cards).toHaveCount(expected.length);
+  await expect(cards).toHaveText(expected);
 });
 
 test("a project card links to its detail page", async ({ page }) => {

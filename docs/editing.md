@@ -2,7 +2,7 @@
 
 All visible copy lives in `content/`. Pages and layout chrome import from there — you should not need to touch TSX files for word changes.
 
-The site is bilingual: English at the usual URLs, French mirrored under `/fr` (`/fr`, `/fr/about`, `/fr/projects/<slug>`, …). Every English file below has a French twin, so **an English copy edit means a matching French edit** — `npm run check` fails if a French file is missing, but it can't tell when one is stale. The list of languages lives in `lib/i18n.ts`; to add one, see `docs/adding-a-locale.md`.
+The site is bilingual: English at the usual URLs, French mirrored under `/fr` (`/fr`, `/fr/about`, `/fr/projects/<slug>`, …). Every English file below has a French twin, so **an English copy edit means a matching French edit** — `npm run check` fails if a French file is missing, and if an English file changed since its French twin was last stamped (see "Keeping the French current" below). `content/strings.ts` is not covered by the stale check. The list of languages lives in `lib/i18n.ts`; to add one, see `docs/adding-a-locale.md`.
 
 ## Short UI strings (both languages)
 
@@ -37,6 +37,25 @@ French versions live at the same name under `content/fr/` (e.g. `content/fr/abou
 French: `content/fr/projects/<slug>.mdx` exports only `metadata = { tagline }` plus the translated body. Name, status, url, etc. always come from the English file, so they can't drift.
 
 To add a new project: drop a new `.mdx` file here and its French twin in `content/fr/projects/`, then add both import lines to `lib/projects.ts` (`entries` and `overlays.fr`).
+
+## Keeping the French current
+
+`content/fr/source-hashes.json` records, for each English `.mdx` file with a French twin, a hash of the part a translator works from: the body, plus the frontmatter fields the French files carry their own copy of (`title`, `tagline`, `hard`, `facts`). Other fields (`name`, `status`, `url`, `rank`, `cardImage`, …) are not hashed, so changing them never flags the French.
+
+When you edit English copy, `npm run check` (and so the pre-push hook and CI) fails and names the file. To clear it:
+
+1. Update the French twin (`content/fr/<same path>`).
+2. Stamp the English file, which records its new hash:
+
+```
+npm run fr:stamp -- content/projects/prntd.mdx
+```
+
+3. Commit the English file, the French file and `content/fr/source-hashes.json` together.
+
+`npm run fr:stamp` with no path stamps every file. A stamp is a claim that the French matches the English, and nothing verifies the claim, so stamp only what you have actually looked at. If the English edit needs no French change (a typo fix, say), stamping alone is correct.
+
+The list of translated fields is `TRANSLATED_FIELDS` in `lib/fr-source-hash.mjs`. `check` fails if a French file uses a frontmatter field that is not on it. The manifest is not page content; nothing on the site reads it.
 
 ## What you generally don't edit
 

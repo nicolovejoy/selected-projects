@@ -62,6 +62,7 @@ tsc fails on a missing block; `npm run check` fails on a missing project import.
 ## Not handled yet
 
 - `hreflang` / `alternates.languages` metadata (not present for French either).
+- The stale-translation check (`lib/fr-source-hash.mjs`, `content/fr/source-hashes.json`, `npm run fr:stamp`) covers French only. A new language's files are checked for presence, not for staleness, until that check takes a locale.
 - `e2e/` has French-specific specs only; add a spec for the new language.
 - Emails, the post-sign-in redirect, the OG card and the 404 page for unmatched URLs stay in English (see `docs/editing.md`).
 - prompt-lab's French glossary (`prompt-lab/workflow/localization/fr-glossary.md`) has no counterpart for other languages.

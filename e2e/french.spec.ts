@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { projectNamesByRank } from "./projects";
 
 // French mirror under /fr: separate root layout (lang="fr"), French chrome and
 // copy, links stay inside /fr, and the toggle maps each page to its twin.
@@ -19,6 +20,15 @@ test("French home renders in French with French nav links", async ({ page }) => 
   const nav = page.locator("header");
   await expect(nav.getByRole("link", { name: "à propos" })).toHaveAttribute("href", "/fr/about");
   await expect(page.getByText("Traduit de l’anglais par Claude.")).toBeVisible();
+});
+
+test("French home renders every project as a card, in rank order", async ({ page }) => {
+  await page.goto("/fr");
+  // Names are not translated: the French files carry only tagline and body.
+  const expected = projectNamesByRank();
+  const cards = page.locator("main a.group [data-name]");
+  await expect(cards).toHaveCount(expected.length);
+  await expect(cards).toHaveText(expected);
 });
 
 test("French project page shows the translated body and localized chrome", async ({ page }) => {
