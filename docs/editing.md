@@ -2,7 +2,7 @@
 
 All visible copy lives in `content/`. Pages and layout chrome import from there — you should not need to touch TSX files for word changes.
 
-The site is bilingual: English at the usual URLs, French mirrored under `/fr` (`/fr`, `/fr/about`, `/fr/projects/<slug>`, …). Every English file below has a French twin, so **an English copy edit means a matching French edit** — `npm run check` fails if a French file is missing, but it can't tell when one is stale.
+The site is bilingual: English at the usual URLs, French mirrored under `/fr` (`/fr`, `/fr/about`, `/fr/projects/<slug>`, …). Every English file below has a French twin, so **an English copy edit means a matching French edit** — `npm run check` fails if a French file is missing, but it can't tell when one is stale. The list of languages lives in `lib/i18n.ts`; to add one, see `docs/adding-a-locale.md`.
 
 ## Short UI strings (both languages)
 
@@ -36,7 +36,7 @@ French versions live at the same name under `content/fr/` (e.g. `content/fr/abou
 
 French: `content/fr/projects/<slug>.mdx` exports only `metadata = { tagline }` plus the translated body. Name, status, url, etc. always come from the English file, so they can't drift.
 
-To add a new project: drop a new `.mdx` file here and its French twin in `content/fr/projects/`, then add both import lines to `lib/projects.ts` (`entries` and `frEntries`).
+To add a new project: drop a new `.mdx` file here and its French twin in `content/fr/projects/`, then add both import lines to `lib/projects.ts` (`entries` and `overlays.fr`).
 
 ## What you generally don't edit
 
