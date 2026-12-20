@@ -3,39 +3,51 @@
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { strings } from "@/content/strings";
-import { counterpartPath, localePath, type Locale } from "@/lib/i18n";
+import { alternatePaths, locales, localePath, type Locale } from "@/lib/i18n";
+
+type Target = { locale: Locale; path: string };
 
 /**
- * "FR" on English pages, "EN" on French ones, pointing at the same page in the
- * other language. A plain <a>, not <Link>: the two languages are separate root
- * layouts, so crossing between them is a full page load either way.
+ * One link per other language ("FR" on English pages, "EN" on French ones),
+ * each pointing at the same page in that language. Plain <a>, not <Link>: the
+ * languages are separate root layouts, so crossing between them is a full page
+ * load either way.
+ *
+ * With more than two languages this renders the links side by side with no
+ * separator; how a longer switcher should look is an open question (#34).
  */
 export function LangSwitch({ locale, className }: { locale: Locale; className?: string }) {
-  const other: Locale = locale === "en" ? "fr" : "en";
-  // Before the pathname is known, fall back to the other language's home page.
+  // Before the pathname is known, fall back to each other language's home page.
+  const homes = locales
+    .filter((l) => l !== locale)
+    .map((l) => ({ locale: l, path: localePath(l, "/") }));
   return (
-    <Suspense fallback={<SwitchLink locale={locale} href={localePath(other, "/")} className={className} />}>
-      <Inner locale={locale} className={className} />
+    <Suspense fallback={<SwitchLinks targets={homes} className={className} />}>
+      <Inner className={className} />
     </Suspense>
   );
 }
 
-function Inner({ locale, className }: { locale: Locale; className?: string }) {
+function Inner({ className }: { className?: string }) {
   const pathname = usePathname();
-  return <SwitchLink locale={locale} href={counterpartPath(pathname).path} className={className} />;
+  return <SwitchLinks targets={alternatePaths(pathname)} className={className} />;
 }
 
-function SwitchLink({ locale, href, className }: { locale: Locale; href: string; className?: string }) {
-  const { label, aria } = strings[locale].site.switchTo;
-  return (
-    <a
-      href={href}
-      hrefLang={locale === "en" ? "fr" : "en"}
-      aria-label={aria}
-      title={aria}
-      className={className ?? "font-mono text-[11px] tracking-[0.1em] hover:text-neutral-900"}
-    >
-      {label}
-    </a>
-  );
+function SwitchLinks({ targets, className }: { targets: Target[]; className?: string }) {
+  return targets.map(({ locale, path }) => {
+    // Each link is labelled in the language it leads to.
+    const { label, aria } = strings[locale].site.langLink;
+    return (
+      <a
+        key={locale}
+        href={path}
+        hrefLang={locale}
+        aria-label={aria}
+        title={aria}
+        className={className ?? "font-mono text-[11px] tracking-[0.1em] hover:text-neutral-900"}
+      >
+        {label}
+      </a>
+    );
+  });
 }

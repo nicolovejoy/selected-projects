@@ -5,7 +5,7 @@ import { strings } from "@/content/strings";
 import { MobileMenu } from "@/components/mobile-menu";
 import { LangSwitch } from "@/components/lang-switch";
 import { getSessionUser } from "@/lib/auth";
-import { intlTag, localePath, type Locale } from "@/lib/i18n";
+import { hour12, intlTag, localePath, type Locale } from "@/lib/i18n";
 
 function builtAt(locale: Locale): string {
   const s = new Date(buildInfo.built_at).toLocaleString(intlTag[locale], {
@@ -14,9 +14,9 @@ function builtAt(locale: Locale): string {
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    hour12: locale === "en",
+    hour12: hour12[locale],
   });
-  return locale === "en" ? s.replace(/AM/, "am").replace(/PM/, "pm") : s;
+  return hour12[locale] ? s.replace(/AM/, "am").replace(/PM/, "pm") : s;
 }
 
 function GitHubMark({ className }: { className?: string }) {

@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
+import { readLocales } from "../lib/locales.mjs";
 import {
-  MANIFEST_PATH,
   TRANSLATED_FIELDS,
-  frTwinOf,
   listTwinnedSources,
+  manifestPath,
   parseMdx,
   readManifest,
   sourceHash,
-} from "../lib/fr-source-hash.mjs";
+  twinOf,
+} from "../lib/source-hash.mjs";
 
 const ALLOWED_STATUS = new Set(["live", "beta", "alpha", "demo", "concept"]);
 const ALLOWED_CATEGORY = new Set(["music", "art", "products", "tools"]);
@@ -18,6 +19,11 @@ const errors = [];
 const expect = (cond, msg) => {
   if (!cond) errors.push(msg);
 };
+
+// The locale list, read from lib/i18n.ts.
+const { locales, defaultLocale, pathPrefix, translatedLocales } = readLocales();
+/** Where a locale's routes live: app/(en), app/(fr)/fr. */
+const routeRoot = (locale) => `app/(${locale})${pathPrefix[locale]}`;
 
 const projectsDir = "content/projects";
 const projectFiles = readdirSync(projectsDir).filter((f) => f.endsWith(".mdx"));
@@ -150,73 +156,132 @@ for (const slug of slugList) {
 
 // Categories are static route folders, not a [category] segment (#36).
 for (const category of ALLOWED_CATEGORY) {
-  for (const dir of [`app/(en)/${category}`, `app/(fr)/fr/${category}`]) {
+  for (const locale of locales) {
+    const dir = `${routeRoot(locale)}/${category}`;
     expect(existsSync(`${dir}/page.tsx`), `${dir}/page.tsx: missing category route`);
   }
 }
 
-// French mirror: every project needs a translated file (tagline + body only),
-// and the standalone pages need theirs. A missing one would silently fall back
-// to English on /fr, which is easy to miss.
-for (const file of projectFiles) {
-  const slug = path.parse(file).name;
-  const frPath = path.join("content/fr/projects", file);
-  expect(existsSync(frPath), `${frPath}: missing French translation of ${file}`);
+// Route files under a directory, relative to it: "about/page.tsx", "loading.tsx".
+const routeFiles = (dir, skip) =>
+  readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => path.relative(dir, path.join(e.parentPath ?? e.path, e.name)))
+    .filter((f) => f !== skip)
+    .sort();
+
+const proxySource = readFileSync("proxy.ts", "utf8");
+const stringsSource = readFileSync("content/strings.ts", "utf8");
+const notFoundSource = readFileSync("app/global-not-found.tsx", "utf8");
+
+// Mirror checks, once per translated locale. A missing piece would silently
+// fall back to the default language (or 404) under the locale's prefix, which
+// is easy to miss.
+const defaultRoutes = routeFiles(routeRoot(defaultLocale), "layout.tsx");
+for (const locale of locales) {
   expect(
-    projectsRegistry.includes(`@/content/fr/projects/${slug}.mdx`),
-    `lib/projects.ts: missing import for "fr/projects/${slug}.mdx"`,
+    typeof pathPrefix[locale] === "string" &&
+      (locale === defaultLocale ? pathPrefix[locale] === "" : pathPrefix[locale].startsWith("/")),
+    `lib/i18n.ts: pathPrefix.${locale} must be ${locale === defaultLocale ? '""' : 'a path like "/' + locale + '"'}`,
   );
-  if (existsSync(frPath)) {
-    expect(
-      /export const metadata = \{[^}]*tagline:/s.test(readFileSync(frPath, "utf8")),
-      `${frPath}: must export metadata with a translated tagline`,
-    );
-  }
+  // proxy.ts's matcher has to be a literal (Next reads it statically), so it
+  // can't be derived from the locale list; check it instead.
+  expect(
+    proxySource.includes(`"${pathPrefix[locale]}/projects/:slug"`),
+    `proxy.ts: matcher is missing "${pathPrefix[locale]}/projects/:slug"`,
+  );
 }
-for (const page of ["home", "about", "connect", "vibe-coding-lessons"]) {
-  expect(existsSync(`content/fr/${page}.mdx`), `content/fr/${page}.mdx: missing French page`);
+for (const locale of translatedLocales) {
+  // Content folder: every project needs a translated file (tagline + body
+  // only), registered in lib/projects.ts, and the standalone pages need theirs.
+  for (const file of projectFiles) {
+    const slug = path.parse(file).name;
+    const translated = path.join("content", locale, "projects", file);
+    expect(existsSync(translated), `${translated}: missing ${locale} translation of ${file}`);
+    expect(
+      projectsRegistry.includes(`@/content/${locale}/projects/${slug}.mdx`),
+      `lib/projects.ts: missing import for "${locale}/projects/${slug}.mdx"`,
+    );
+    if (existsSync(translated)) {
+      expect(
+        /export const metadata = \{[^}]*tagline:/s.test(readFileSync(translated, "utf8")),
+        `${translated}: must export metadata with a translated tagline`,
+      );
+    }
+  }
+  for (const page of ["home", "about", "connect", "vibe-coding-lessons"]) {
+    const file = `content/${locale}/${page}.mdx`;
+    expect(existsSync(file), `${file}: missing ${locale} page`);
+  }
+
+  // Route group: its own root layout, and a twin of every default-locale route.
+  expect(existsSync(`app/(${locale})/layout.tsx`), `app/(${locale})/layout.tsx: missing root layout`);
+  const root = routeRoot(locale);
+  const routes = existsSync(root) ? routeFiles(root) : [];
+  for (const file of defaultRoutes) {
+    expect(routes.includes(file), `${root}/${file}: missing twin of ${routeRoot(defaultLocale)}/${file}`);
+  }
+  for (const file of routes) {
+    expect(defaultRoutes.includes(file), `${root}/${file}: no ${routeRoot(defaultLocale)}/${file} to mirror`);
+  }
+
+  // The 404 page for unmatched URLs links to every language's home by hand.
+  expect(
+    notFoundSource.includes(`href="${pathPrefix[locale]}"`),
+    `app/global-not-found.tsx: missing a home link to "${pathPrefix[locale]}"`,
+  );
+
+  // Strings block (tsc checks its keys; this catches the block missing outright).
+  expect(
+    new RegExp(`^const ${locale}: Strings = \\{`, "m").test(stringsSource),
+    `content/strings.ts: missing \`const ${locale}: Strings\` block`,
+  );
 }
 
-// French staleness: the manifest records a hash of the translatable part of
-// each English file as of the last time its French twin was brought up to
-// date. A different hash now means the English moved and the French did not.
-const stamped = readManifest();
-const twinned = listTwinnedSources();
-for (const file of twinned) {
-  const fr = frTwinOf(file);
-  let frMeta = {};
-  try {
-    frMeta = parseMdx(readFileSync(fr, "utf8")).meta;
-  } catch (err) {
-    errors.push(`${fr}: failed to parse metadata (${err.message})`);
+// Staleness, once per translated locale: its manifest records a hash of the
+// translatable part of each English file as of the last time that locale's
+// twin was brought up to date. A different hash now means the English moved
+// and the translation did not.
+for (const locale of translatedLocales) {
+  const manifest = manifestPath(locale);
+  const stamped = readManifest(locale);
+  const twinned = listTwinnedSources(locale);
+  for (const file of twinned) {
+    const twin = twinOf(file, locale);
+    let twinMeta = {};
+    try {
+      twinMeta = parseMdx(readFileSync(twin, "utf8")).meta;
+    } catch (err) {
+      errors.push(`${twin}: failed to parse metadata (${err.message})`);
+    }
+    for (const key of Object.keys(twinMeta)) {
+      expect(
+        TRANSLATED_FIELDS.includes(key),
+        `${twin}: frontmatter field "${key}" is not in TRANSLATED_FIELDS (lib/source-hash.mjs); add it there so English edits to it are tracked, then run \`npm run stamp -- ${locale}\``,
+      );
+    }
+    let current;
+    try {
+      current = sourceHash(readFileSync(file, "utf8"));
+    } catch {
+      continue; // unparseable English metadata is already reported above
+    }
+    if (stamped[file] === undefined) {
+      errors.push(
+        `${file}: no hash in ${manifest}. Check that ${twin} matches the English, then run \`npm run stamp -- ${locale} ${file}\``,
+      );
+    } else if (stamped[file] !== current) {
+      errors.push(
+        `${file}: English changed since ${twin} was last stamped. Update it, then run \`npm run stamp -- ${locale} ${file}\``,
+      );
+    }
   }
-  for (const key of Object.keys(frMeta)) {
+  for (const file of Object.keys(stamped)) {
     expect(
-      TRANSLATED_FIELDS.includes(key),
-      `${fr}: frontmatter field "${key}" is not in TRANSLATED_FIELDS (lib/fr-source-hash.mjs); add it there so English edits to it are tracked, then run \`npm run fr:stamp\``,
+      twinned.includes(file),
+      `${manifest}: entry "${file}" has no English file with a twin in content/${locale}/; run \`npm run stamp -- ${locale}\` to drop it`,
     );
   }
-  let current;
-  try {
-    current = sourceHash(readFileSync(file, "utf8"));
-  } catch {
-    continue; // unparseable English metadata is already reported above
-  }
-  if (stamped[file] === undefined) {
-    errors.push(
-      `${file}: no hash in ${MANIFEST_PATH}. Check that ${fr} matches the English, then run \`npm run fr:stamp -- ${file}\``,
-    );
-  } else if (stamped[file] !== current) {
-    errors.push(
-      `${file}: English changed since the French was last stamped. Update ${fr}, then run \`npm run fr:stamp -- ${file}\``,
-    );
-  }
-}
-for (const file of Object.keys(stamped)) {
-  expect(
-    twinned.includes(file),
-    `${MANIFEST_PATH}: entry "${file}" has no English file with a French twin; run \`npm run fr:stamp\` to drop it`,
-  );
 }
 
 if (errors.length) {

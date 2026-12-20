@@ -12,6 +12,7 @@ import {
 } from "@/lib/community";
 import { sendNoteAlert } from "@/lib/email";
 import { strings } from "@/content/strings";
+import { parseLocale } from "@/lib/i18n";
 
 const MAX_NOTES_PER_HOUR = 5;
 
@@ -25,7 +26,7 @@ export async function postNote(
   _prev: NoteFormState,
   formData: FormData,
 ): Promise<NoteFormState> {
-  const err = strings[formData.get("locale") === "fr" ? "fr" : "en"].notes.errors;
+  const err = strings[parseLocale(formData.get("locale"))].notes.errors;
   const user = await getSessionUser();
   if (!user) return { ok: false, error: err.signIn };
 

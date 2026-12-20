@@ -26,7 +26,7 @@ import bakerylouiseFr, { metadata as bakerylouiseFrMeta } from "@/content/fr/pro
 import selectedProjectsFr, { metadata as selectedProjectsFrMeta } from "@/content/fr/projects/selected-projects.mdx";
 import skitrackFr, { metadata as skitrackFrMeta } from "@/content/fr/projects/skitrack.mdx";
 import { strings } from "@/content/strings";
-import type { Locale } from "@/lib/i18n";
+import { defaultLocale, type Locale, type TranslatedLocale } from "@/lib/i18n";
 
 export type ProjectStatus = "live" | "beta" | "alpha" | "demo" | "concept";
 
@@ -95,25 +95,36 @@ const entries: Record<string, Entry> = {
   skitrack: { meta: skitrackMeta as ProjectMeta, Body: skitrack },
 };
 
-/** French overlay: the translated tagline, optional hard/facts, and body.
- *  Everything else (name, status, url, …) comes from the English file, so it
- *  can't drift. */
-type FrMeta = { tagline: string; hard?: string; facts?: string[] };
-const frEntries: Record<string, { meta: FrMeta; Body: MDXContent }> = {
-  "musicforge": { meta: musicforgeFrMeta as FrMeta, Body: musicforgeFr },
-  "anomatom": { meta: anomatomFrMeta as FrMeta, Body: anomatomFr },
-  "ibuild4you": { meta: ibuild4youFrMeta as FrMeta, Body: ibuild4youFr },
-  "prntd": { meta: prntdFrMeta as FrMeta, Body: prntdFr },
-  "prompt-lab": { meta: promptLabFrMeta as FrMeta, Body: promptLabFr },
-  "raconte": { meta: raconteFrMeta as FrMeta, Body: raconteFr },
-  "l6-music": { meta: l6MusicFrMeta as FrMeta, Body: l6MusicFr },
-  "split-recording": { meta: splitRecordingFrMeta as FrMeta, Body: splitRecordingFr },
-  "rocksculpture": { meta: rocksculptureFrMeta as FrMeta, Body: rocksculptureFr },
-  "tideline": { meta: tidelineFrMeta as FrMeta, Body: tidelineFr },
-  "bakerylouise": { meta: bakerylouiseFrMeta as FrMeta, Body: bakerylouiseFr },
-  "selected-projects": { meta: selectedProjectsFrMeta as FrMeta, Body: selectedProjectsFr },
-  "skitrack": { meta: skitrackFrMeta as FrMeta, Body: skitrackFr },
+/** Translation overlay, one per project per translated locale: the translated
+ *  tagline, optional hard/facts, and body. Everything else (name, status, url,
+ *  …) comes from the default-locale file, so it can't drift. */
+type OverlayMeta = { tagline: string; hard?: string; facts?: string[] };
+type Overlay = { meta: OverlayMeta; Body: MDXContent };
+
+/** Keyed by locale, so a language added to lib/i18n.ts fails tsc until it has
+ *  a block here. `npm run check` verifies every project is imported per locale. */
+const overlays: Record<TranslatedLocale, Record<string, Overlay>> = {
+  fr: {
+    "musicforge": { meta: musicforgeFrMeta as OverlayMeta, Body: musicforgeFr },
+    "anomatom": { meta: anomatomFrMeta as OverlayMeta, Body: anomatomFr },
+    "ibuild4you": { meta: ibuild4youFrMeta as OverlayMeta, Body: ibuild4youFr },
+    "prntd": { meta: prntdFrMeta as OverlayMeta, Body: prntdFr },
+    "prompt-lab": { meta: promptLabFrMeta as OverlayMeta, Body: promptLabFr },
+    "raconte": { meta: raconteFrMeta as OverlayMeta, Body: raconteFr },
+    "l6-music": { meta: l6MusicFrMeta as OverlayMeta, Body: l6MusicFr },
+    "split-recording": { meta: splitRecordingFrMeta as OverlayMeta, Body: splitRecordingFr },
+    "rocksculpture": { meta: rocksculptureFrMeta as OverlayMeta, Body: rocksculptureFr },
+    "tideline": { meta: tidelineFrMeta as OverlayMeta, Body: tidelineFr },
+    "bakerylouise": { meta: bakerylouiseFrMeta as OverlayMeta, Body: bakerylouiseFr },
+    "selected-projects": { meta: selectedProjectsFrMeta as OverlayMeta, Body: selectedProjectsFr },
+    "skitrack": { meta: skitrackFrMeta as OverlayMeta, Body: skitrackFr },
+  },
 };
+
+/** The translation of one project, if this locale is a translation and has one. */
+function overlay(slug: string, locale: Locale): Overlay | undefined {
+  return locale === defaultLocale ? undefined : overlays[locale][slug];
+}
 
 export const projects: Project[] = Object.entries(entries).map(([slug, e]) => ({
   slug,
@@ -124,7 +135,7 @@ export function isCategory(value: string): value is ProjectCategory {
   return categories.some((c) => c.key === value);
 }
 
-export function categoryLabel(key: ProjectCategory, locale: Locale = "en"): string {
+export function categoryLabel(key: ProjectCategory, locale: Locale = defaultLocale): string {
   return strings[locale].categories[key];
 }
 
@@ -132,15 +143,15 @@ export function projectsInCategory(key: ProjectCategory): Project[] {
   return projects.filter((p) => p.category === key);
 }
 
-export function getProject(slug: string, locale: Locale = "en"): Project | undefined {
+export function getProject(slug: string, locale: Locale = defaultLocale): Project | undefined {
   const p = projects.find((p) => p.slug === slug);
-  if (!p || locale === "en") return p;
-  const fr = frEntries[slug]?.meta;
+  const t = overlay(slug, locale)?.meta;
+  if (!p || !t) return p;
   return {
     ...p,
-    tagline: fr?.tagline ?? p.tagline,
-    hard: fr?.hard ?? p.hard,
-    facts: fr?.facts ?? p.facts,
+    tagline: t.tagline ?? p.tagline,
+    hard: t.hard ?? p.hard,
+    facts: t.facts ?? p.facts,
   };
 }
 
@@ -150,16 +161,15 @@ export function localizedProjects(locale: Locale): Project[] {
 }
 
 /** Every project, in home-page order: `rank` ascending. */
-export function homeProjects(locale: Locale = "en"): Project[] {
+export function homeProjects(locale: Locale = defaultLocale): Project[] {
   return localizedProjects(locale).sort((a, b) => a.rank - b.rank);
 }
 
 /** Projects built through iBuild4You, localized, in `projects` order. */
-export function builtWithIbuild4you(locale: Locale = "en"): Project[] {
+export function builtWithIbuild4you(locale: Locale = defaultLocale): Project[] {
   return localizedProjects(locale).filter((p) => p.ibuild4you && p.slug !== "ibuild4you");
 }
 
-export function getProjectBody(slug: string, locale: Locale = "en"): MDXContent | undefined {
-  if (locale === "fr" && frEntries[slug]) return frEntries[slug].Body;
-  return entries[slug]?.Body;
+export function getProjectBody(slug: string, locale: Locale = defaultLocale): MDXContent | undefined {
+  return overlay(slug, locale)?.Body ?? entries[slug]?.Body;
 }

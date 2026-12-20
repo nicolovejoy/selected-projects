@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseMdx, sourceHash } from "../lib/fr-source-hash.mjs";
+import { parseMdx, sourceHash } from "../lib/source-hash.mjs";
 
 const mdx = ({
   tagline = "A store for merch.",

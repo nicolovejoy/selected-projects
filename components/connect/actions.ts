@@ -11,6 +11,7 @@ import {
   MAX_CONNECTS_PER_IP_PER_HOUR,
 } from "@/lib/connect";
 import { strings } from "@/content/strings";
+import { parseLocale } from "@/lib/i18n";
 import { truncateIp } from "@/lib/truncate-ip.mjs";
 
 export type ConnectFormState = {
@@ -32,7 +33,7 @@ export async function submitConnect(
   _prev: ConnectFormState,
   formData: FormData,
 ): Promise<ConnectFormState> {
-  const t = strings[formData.get("locale") === "fr" ? "fr" : "en"].connect;
+  const t = strings[parseLocale(formData.get("locale"))].connect;
   const THANKS = t.thanks;
 
   // Honeypot — bots fill this; humans don't see it. Pretend success and drop.

@@ -1,31 +1,76 @@
 /**
- * Locale plumbing. English lives at the unprefixed URLs it always has; French
- * mirrors every reader-facing route under /fr. The two languages are separate
- * root layouts (app/(en) and app/(fr)), so there is no [lang] param, no proxy,
- * and no change to how the English routes prerender.
+ * Locale plumbing, and the single source for which languages the site has.
+ * The default locale lives at the unprefixed URLs it always has; every other
+ * locale mirrors each reader-facing route under its own prefix (/fr, …). Each
+ * language is a separate root layout (app/(en), app/(fr), …), so there is no
+ * [lang] param and no change to how the default routes prerender.
  *
- * Chrome strings live in content/strings.ts; long-form copy in content/ (en)
- * and content/fr/ (fr).
+ * Chrome strings live in content/strings.ts; long-form copy in content/ for the
+ * default locale and content/<locale>/ for the others.
+ *
+ * Adding a language: docs/adding-a-locale.md. Every per-locale map below is a
+ * Record<Locale, …>, so a new entry in `locales` fails tsc until each is filled.
+ * lib/locales.mjs (for the plain-Node scripts) reads `locales`, `defaultLocale` and `pathPrefix`
+ * from this file as text, so keep those three as plain literals.
  */
 
 export const locales = ["en", "fr"] as const;
 export type Locale = (typeof locales)[number];
 
+/** The language at the unprefixed URLs. Other locales overlay its content. */
+export const defaultLocale = "en" satisfies Locale;
+/** Every locale that is a translation of the default one. */
+export type TranslatedLocale = Exclude<Locale, typeof defaultLocale>;
+export const translatedLocales = locales.filter(
+  (l): l is TranslatedLocale => l !== defaultLocale,
+);
+
+/** URL prefix per locale; "" for the default. Matches the folder inside the
+ *  locale's route group: app/(fr)/fr. */
+export const pathPrefix: Record<Locale, string> = { en: "", fr: "/fr" };
+
 /** BCP-47 tag for Intl date/number formatting. */
 export const intlTag: Record<Locale, string> = { en: "en-US", fr: "fr-FR" };
 
-/** Prefix a site-internal path for the given locale: ("fr", "/about") → "/fr/about". */
-export function localePath(locale: Locale, path: string): string {
-  if (locale === "en") return path;
-  return path === "/" ? "/fr" : `/fr${path}`;
+/** Open Graph `og:locale` value. */
+export const ogLocale: Record<Locale, string> = { en: "en_US", fr: "fr_FR" };
+
+/** Whether clock times print as 12-hour (am/pm) or 24-hour. */
+export const hour12: Record<Locale, boolean> = { en: true, fr: false };
+
+export function isLocale(value: unknown): value is Locale {
+  return (locales as readonly unknown[]).includes(value);
 }
 
-/** The same page in the other language. Input is a pathname as the browser sees it. */
-export function counterpartPath(pathname: string): { locale: Locale; path: string } {
-  if (pathname === "/fr" || pathname.startsWith("/fr/")) {
-    return { locale: "en", path: pathname.slice(3) || "/" };
+/** Read a locale from untrusted input (a form field); anything else is the default. */
+export function parseLocale(value: unknown): Locale {
+  return isLocale(value) ? value : defaultLocale;
+}
+
+/** Prefix a site-internal path for the given locale: ("fr", "/about") → "/fr/about". */
+export function localePath(locale: Locale, path: string): string {
+  const prefix = pathPrefix[locale];
+  if (!prefix) return path;
+  return path === "/" ? prefix : `${prefix}${path}`;
+}
+
+/** Split a pathname as the browser sees it into its locale and the unprefixed path. */
+export function splitLocalePath(pathname: string): { locale: Locale; path: string } {
+  for (const locale of locales) {
+    const prefix = pathPrefix[locale];
+    if (prefix && (pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+      return { locale, path: pathname.slice(prefix.length) || "/" };
+    }
   }
-  return { locale: "fr", path: localePath("fr", pathname) };
+  return { locale: defaultLocale, path: pathname };
+}
+
+/** The same page in every other language, in `locales` order. */
+export function alternatePaths(pathname: string): { locale: Locale; path: string }[] {
+  const current = splitLocalePath(pathname);
+  return locales
+    .filter((locale) => locale !== current.locale)
+    .map((locale) => ({ locale, path: localePath(locale, current.path) }));
 }
 
 /**

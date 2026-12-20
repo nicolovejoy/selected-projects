@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { countRecentMagicTokens, createMagicToken } from "@/lib/auth";
 import { sendMagicLink } from "@/lib/email";
 import { strings } from "@/content/strings";
+import { parseLocale } from "@/lib/i18n";
 
 export type SignInState = { sent: boolean; email?: string; error?: string };
 
@@ -14,7 +15,7 @@ export async function requestMagicLink(
   _prev: SignInState,
   formData: FormData,
 ): Promise<SignInState> {
-  const t = strings[formData.get("locale") === "fr" ? "fr" : "en"].signin.errors;
+  const t = strings[parseLocale(formData.get("locale"))].signin.errors;
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { sent: false, error: t.email };

@@ -10,7 +10,7 @@ import {
 } from "@/lib/projects";
 import { getProjectHistory, type ProjectHistory } from "@/lib/history";
 import { getOgPreview } from "@/lib/og";
-import type { Locale } from "@/lib/i18n";
+import { defaultLocale, type Locale } from "@/lib/i18n";
 import type { Project } from "@/lib/projects";
 
 export type FeedEntry = {
@@ -105,7 +105,7 @@ async function toEntry(p: Project): Promise<FeedEntry> {
  * feed is stale. Within a category, projects with recent activity come first
  * and rollup-less ones fall to the end in manifest order.
  */
-export async function getGroupedFeed(locale: Locale = "en"): Promise<FeedGroup[]> {
+export async function getGroupedFeed(locale: Locale = defaultLocale): Promise<FeedGroup[]> {
   "use cache";
   // Explicit outer lifetime: a project whose url lacks an og:image (recountly.org
   // did, until it became Raconte) fails its OG scrape and caches as `minutes`
@@ -161,7 +161,7 @@ async function toHomeEntry(p: Project): Promise<HomeEntry> {
 
 /** Home page projects in display order. Same `hours` outer lifetime as the feed,
  *  for the same reason: one failed OG scrape must not shorten the shell. */
-export async function getHomeEntries(locale: Locale = "en"): Promise<HomeEntry[]> {
+export async function getHomeEntries(locale: Locale = defaultLocale): Promise<HomeEntry[]> {
   "use cache";
   cacheLife("hours");
   return Promise.all(homeProjects(locale).map(toHomeEntry));

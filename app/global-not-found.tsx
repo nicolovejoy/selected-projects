@@ -9,6 +9,9 @@ export const metadata = { title: "404 — the piano house project" };
  * default 404 to sit in, so this renders the English chrome itself. (A bad slug
  * under a real route, e.g. /fr/projects/nope, still 404s inside its own
  * language's layout via notFound().)
+ *
+ * The home links below are written out, one per locale in lib/i18n.ts, so add
+ * one for a new language; `npm run check` fails if a locale has none.
  */
 export default function GlobalNotFound() {
   return (

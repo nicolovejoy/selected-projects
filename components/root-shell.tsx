@@ -3,7 +3,7 @@ import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import Script from "next/script";
 import { Nav, Footer } from "@/components/nav";
 import { strings } from "@/content/strings";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localePath, ogLocale, type Locale } from "@/lib/i18n";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,7 +24,7 @@ const newsreader = Newsreader({
 
 const ORIGIN = "https://pianohouseproject.org";
 
-/** Root-layout metadata for one language. Both root layouts call this. */
+/** Root-layout metadata for one language. Every root layout calls this. */
 export function rootMetadata(locale: Locale): Metadata {
   const site = strings[locale].site;
   return {
@@ -37,7 +37,7 @@ export function rootMetadata(locale: Locale): Metadata {
       url: `${ORIGIN}${localePath(locale, "/")}`,
       siteName: site.title,
       type: "website",
-      locale: locale === "fr" ? "fr_FR" : "en_US",
+      locale: ogLocale[locale],
       // Explicit on purpose: this block replaces the one app/opengraph-image.tsx
       // fills in at the app root, so the file alone never reaches a page.
       images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: site.title }],
@@ -51,8 +51,8 @@ export function rootMetadata(locale: Locale): Metadata {
 }
 
 /**
- * The <html>/<body> chrome shared by the English and French root layouts.
- * They are separate root layouts (app/(en)/layout.tsx, app/(fr)/layout.tsx) so
+ * The <html>/<body> chrome shared by every language's root layout.
+ * They are separate root layouts (app/(en)/layout.tsx, app/(fr)/layout.tsx, …) so
  * each can set its own `lang` without a dynamic [lang] segment; switching
  * languages is therefore a full page load, which is fine for a toggle.
  */
