@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { strings } from "@/content/strings";
-import { counterpartPath, localePath, type Locale } from "@/lib/i18n";
+import { alternatePaths, localePath, type Locale } from "@/lib/i18n";
 
 /**
  * "FR" on English pages, "EN" on French ones, pointing at the same page in the
@@ -22,7 +22,7 @@ export function LangSwitch({ locale, className }: { locale: Locale; className?: 
 
 function Inner({ locale, className }: { locale: Locale; className?: string }) {
   const pathname = usePathname();
-  return <SwitchLink locale={locale} href={counterpartPath(pathname).path} className={className} />;
+  return <SwitchLink locale={locale} href={alternatePaths(pathname)[0].path} className={className} />;
 }
 
 function SwitchLink({ locale, href, className }: { locale: Locale; href: string; className?: string }) {
