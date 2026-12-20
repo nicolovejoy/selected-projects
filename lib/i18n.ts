@@ -14,7 +14,7 @@
  * from this file as text, so keep those three as plain literals.
  */
 
-export const locales = ["en", "fr"] as const;
+export const locales = ["en", "fr", "es"] as const;
 export type Locale = (typeof locales)[number];
 
 /** The language at the unprefixed URLs. Other locales overlay its content. */
@@ -27,16 +27,16 @@ export const translatedLocales = locales.filter(
 
 /** URL prefix per locale; "" for the default. Matches the folder inside the
  *  locale's route group: app/(fr)/fr. */
-export const pathPrefix: Record<Locale, string> = { en: "", fr: "/fr" };
+export const pathPrefix: Record<Locale, string> = { en: "", fr: "/fr", es: "/es" };
 
 /** BCP-47 tag for Intl date/number formatting. */
-export const intlTag: Record<Locale, string> = { en: "en-US", fr: "fr-FR" };
+export const intlTag: Record<Locale, string> = { en: "en-US", fr: "fr-FR", es: "es-ES" };
 
 /** Open Graph `og:locale` value. */
-export const ogLocale: Record<Locale, string> = { en: "en_US", fr: "fr_FR" };
+export const ogLocale: Record<Locale, string> = { en: "en_US", fr: "fr_FR", es: "es_ES" };
 
 /** Whether clock times print as 12-hour (am/pm) or 24-hour. */
-export const hour12: Record<Locale, boolean> = { en: true, fr: false };
+export const hour12: Record<Locale, boolean> = { en: true, fr: false, es: false };
 
 export function isLocale(value: unknown): value is Locale {
   return (locales as readonly unknown[]).includes(value);

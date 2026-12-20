@@ -108,7 +108,7 @@ export function Nav({ locale }: { locale: Locale }) {
           the <span className="font-bold">piano house</span> project
         </Link>
 
-        <ul className="hidden items-center gap-6 text-sm text-neutral-600 sm:flex">
+        <ul className="hidden items-center gap-4 text-sm whitespace-nowrap text-neutral-600 sm:flex md:gap-6">
           {links.map((l) => (
             <li key={l.href}>
               <Link href={l.href} className="hover:text-neutral-900">

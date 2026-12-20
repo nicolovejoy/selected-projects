@@ -1,0 +1,9 @@
+export const metadata = {
+  tagline: "Entra el ensayo de la banda, sale una toma por canción.",
+  hard: "Las tomas se nombran mediante transcripción local con Whisper, cotejada con el repertorio de la banda; el catálogo es un sitio estático en R2, con un Worker y D1 solo para los votos.",
+  facts: ["más de 600 commits", "~180 PR", "pytest, vitest, Playwright"],
+};
+
+Tome una grabación larga de un ensayo o de un concierto, y Split Recording la corta en tomas, una por canción: encuentra los límites, recorta y nombra cada toma, automáticamente cuando puede. La transcripción se ejecuta en local, y una comparación de la letra con el repertorio de [MusicForge](/es/projects/musicforge) nombra la toma con su título cuando es posible. También puede estimar el tempo de cada canción y su deriva.
+
+Las tomas publicadas llegan a un catálogo web que la banda escucha desde sus teléfonos, ordenado por fecha o por canción, con una tarjeta de «reproduciendo ahora» y enlaces directos que se pueden compartir. Sustituyó a SoundCloud.

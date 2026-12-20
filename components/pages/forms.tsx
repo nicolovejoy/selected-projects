@@ -9,11 +9,13 @@ import { strings } from "@/content/strings";
 import { localePath, type Locale } from "@/lib/i18n";
 import ConnectEn, { metadata as connectEnMeta } from "@/content/connect.mdx";
 import ConnectFr, { metadata as connectFrMeta } from "@/content/fr/connect.mdx";
+import ConnectEs, { metadata as connectEsMeta } from "@/content/es/connect.mdx";
 
 type Meta = { title: string };
 const connectDocs: Record<Locale, { Body: MDXContent; meta: Meta }> = {
   en: { Body: ConnectEn, meta: connectEnMeta as Meta },
   fr: { Body: ConnectFr, meta: connectFrMeta as Meta },
+  es: { Body: ConnectEs, meta: connectEsMeta as Meta },
 };
 
 const projectOptions = projects.map(({ slug, name }) => ({ slug, name }));
