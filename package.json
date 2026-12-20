@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "check": "node scripts/check-content.mjs",
+    "fr:stamp": "node scripts/fr-stamp.mjs",
     "postinstall": "node scripts/write-build-info.mjs && simple-git-hooks 2>/dev/null || true",
     "test:e2e": "playwright test",
     "test:unit": "node --test scripts/*.test.mjs",
