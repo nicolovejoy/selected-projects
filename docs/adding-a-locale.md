@@ -59,11 +59,13 @@ tsc fails on a missing block; `npm run check` fails on a missing project import.
 - Redirects for retired paths in `next.config.ts`.
 - `og:locale`, `<html lang>`, date and number formatting.
 - Server actions read the form's `locale` field through `parseLocale()`.
+- `hreflang` links and the canonical URL: `pageAlternates()` in `lib/i18n.ts` builds them from the list (every locale plus `x-default`, which is the English URL), and each page's `generateMetadata` emits them. `e2e/hreflang.spec.ts` loops over the list too.
 
 ## Not handled yet
 
-- `hreflang` / `alternates.languages` metadata (not present for French either).
-- `e2e/` has French-specific specs only; add a spec for the new language.
+- `e2e/` has French-specific specs only, apart from `hreflang.spec.ts`; add a spec for the new language.
+- There is no sitemap. If one is added, give each entry `hreflangAlternates(path)` as its `alternates.languages`.
+- `og:url` and `metadataBase` (`components/root-shell.tsx`) still use the apex domain, which redirects to `www`; canonical and `hreflang` links use `www`.
 - Emails, the post-sign-in redirect, the OG card and the 404 page for unmatched URLs stay in English (see `docs/editing.md`).
 - prompt-lab's French glossary (`prompt-lab/workflow/localization/fr-glossary.md`) has no counterpart for other languages.
 

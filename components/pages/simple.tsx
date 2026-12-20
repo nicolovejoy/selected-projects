@@ -4,13 +4,14 @@
  */
 import Link from "next/link";
 import type { MDXContent } from "mdx/types";
+import type { Metadata } from "next";
 import { getHomeEntries } from "@/lib/feed";
 import { getSessionUser } from "@/lib/auth";
 import { Hero } from "@/components/home/hero";
 import { ProjectCard } from "@/components/home/project-card";
 import { MachineNote } from "@/components/machine-note";
 import { strings } from "@/content/strings";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localePath, pageAlternates, type Locale } from "@/lib/i18n";
 
 import AboutEn, { metadata as aboutEnMeta } from "@/content/about.mdx";
 import AboutFr, { metadata as aboutFrMeta } from "@/content/fr/about.mdx";
@@ -30,6 +31,14 @@ const docs: Record<"about" | "lessons", Record<Locale, Doc>> = {
     fr: { Body: LessonsFr, meta: lessonsFrMeta as Meta },
   },
 };
+
+/** Pages that take their title and description from the root layout and add
+ *  only the canonical and hreflang links. */
+const plainPaths = { home: "/", about: "/about", lessons: "/vibe-coding-lessons" } as const;
+
+export function plainMetadata(page: keyof typeof plainPaths, locale: Locale): Metadata {
+  return { alternates: pageAlternates(locale, plainPaths[page]) };
+}
 
 // No `unstable_instant` on the home routes: they are fully static, and 16.2.4's
 // validator then misreports the root layout's static metadata as runtime data
