@@ -1,15 +1,17 @@
 /**
- * Every short UI string on the site, in both languages. Long-form copy lives in
- * MDX (content/*.mdx for English, content/fr/*.mdx for French).
+ * Every short UI string on the site, one block per locale in lib/i18n.ts.
+ * Long-form copy lives in MDX (content/*.mdx for the default locale,
+ * content/<locale>/*.mdx for the others).
  *
- * `fr` is typed as `typeof en`, so a key added to one language and not the
- * other fails `tsc`. Plurals go through `plural()` in lib/i18n.ts, which takes
- * the singular/plural nouns from here.
+ * `en` is the shape; every other block is typed as `Strings` (`typeof en`), and
+ * `strings` is a Record<Locale, Strings>, so a missing key or a missing
+ * language fails `tsc`. Plurals go through `plural()` in lib/i18n.ts, which
+ * takes the singular/plural nouns from here.
  */
+import { intlTag, type Locale } from "@/lib/i18n";
 
-/** Digit grouping per locale (2,073 / 2 073). Local to avoid a cycle with lib/i18n.ts. */
-const fmt = (n: number, locale: "en" | "fr") =>
-  new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-US").format(n);
+/** Digit grouping per locale (2,073 / 2 073). */
+const fmt = (n: number, locale: Locale) => new Intl.NumberFormat(intlTag[locale]).format(n);
 
 const en = {
   site: {
@@ -348,4 +350,4 @@ const fr: Strings = {
   },
 };
 
-export const strings: Record<"en" | "fr", Strings> = { en, fr };
+export const strings: Record<Locale, Strings> = { en, fr };
