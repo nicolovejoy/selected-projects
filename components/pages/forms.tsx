@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { MDXContent } from "mdx/types";
 import { redirect } from "next/navigation";
 import { ConnectForm } from "@/components/connect/form";
 import { SignInForm } from "@/components/signin/form";
@@ -10,7 +11,7 @@ import ConnectEn, { metadata as connectEnMeta } from "@/content/connect.mdx";
 import ConnectFr, { metadata as connectFrMeta } from "@/content/fr/connect.mdx";
 
 type Meta = { title: string };
-const connectDocs = {
+const connectDocs: Record<Locale, { Body: MDXContent; meta: Meta }> = {
   en: { Body: ConnectEn, meta: connectEnMeta as Meta },
   fr: { Body: ConnectFr, meta: connectFrMeta as Meta },
 };

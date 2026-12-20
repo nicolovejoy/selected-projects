@@ -1,6 +1,6 @@
 /**
- * Page bodies shared by the English and French routes. Each route file under
- * app/(en) and app/(fr)/fr is a one-line wrapper that picks a locale.
+ * Page bodies shared by every language's routes. Each route file under
+ * app/(en), app/(fr)/fr, … is a one-line wrapper that picks a locale.
  */
 import Link from "next/link";
 import type { MDXContent } from "mdx/types";
