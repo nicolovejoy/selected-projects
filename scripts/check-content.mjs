@@ -1,6 +1,15 @@
 #!/usr/bin/env node
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
+import {
+  MANIFEST_PATH,
+  TRANSLATED_FIELDS,
+  frTwinOf,
+  listTwinnedSources,
+  parseMdx,
+  readManifest,
+  sourceHash,
+} from "../lib/fr-source-hash.mjs";
 
 const ALLOWED_STATUS = new Set(["live", "beta", "alpha", "demo", "concept"]);
 const ALLOWED_CATEGORY = new Set(["music", "art", "products", "tools"]);
@@ -166,6 +175,48 @@ for (const file of projectFiles) {
 }
 for (const page of ["home", "about", "connect", "vibe-coding-lessons"]) {
   expect(existsSync(`content/fr/${page}.mdx`), `content/fr/${page}.mdx: missing French page`);
+}
+
+// French staleness: the manifest records a hash of the translatable part of
+// each English file as of the last time its French twin was brought up to
+// date. A different hash now means the English moved and the French did not.
+const stamped = readManifest();
+const twinned = listTwinnedSources();
+for (const file of twinned) {
+  const fr = frTwinOf(file);
+  let frMeta = {};
+  try {
+    frMeta = parseMdx(readFileSync(fr, "utf8")).meta;
+  } catch (err) {
+    errors.push(`${fr}: failed to parse metadata (${err.message})`);
+  }
+  for (const key of Object.keys(frMeta)) {
+    expect(
+      TRANSLATED_FIELDS.includes(key),
+      `${fr}: frontmatter field "${key}" is not in TRANSLATED_FIELDS (lib/fr-source-hash.mjs); add it there so English edits to it are tracked, then run \`npm run fr:stamp\``,
+    );
+  }
+  let current;
+  try {
+    current = sourceHash(readFileSync(file, "utf8"));
+  } catch {
+    continue; // unparseable English metadata is already reported above
+  }
+  if (stamped[file] === undefined) {
+    errors.push(
+      `${file}: no hash in ${MANIFEST_PATH}. Check that ${fr} matches the English, then run \`npm run fr:stamp -- ${file}\``,
+    );
+  } else if (stamped[file] !== current) {
+    errors.push(
+      `${file}: English changed since the French was last stamped. Update ${fr}, then run \`npm run fr:stamp -- ${file}\``,
+    );
+  }
+}
+for (const file of Object.keys(stamped)) {
+  expect(
+    twinned.includes(file),
+    `${MANIFEST_PATH}: entry "${file}" has no English file with a French twin; run \`npm run fr:stamp\` to drop it`,
+  );
 }
 
 if (errors.length) {
