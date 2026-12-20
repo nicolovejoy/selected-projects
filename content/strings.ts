@@ -37,7 +37,8 @@ const en = {
     builtAt: (when: string) => `Built ${when} PT`,
     /** Shown in the footer on translated pages only. */
     translationNote: "",
-    switchTo: { label: "FR", aria: "Lire en français" },
+    /** The language switcher's link *to* this language, written in this language. */
+    langLink: { label: "EN", aria: "Read in English" },
     loading: "loading",
   },
   categories: { music: "Music", art: "Art", products: "Products", tools: "Tools" },
@@ -201,7 +202,7 @@ const fr: Strings = {
     linkedin: "https://www.linkedin.com/in/nico-lovejoy/",
     builtAt: (when: string) => `Mis à jour le ${when} (heure du Pacifique)`,
     translationNote: "Traduit de l’anglais par Claude.",
-    switchTo: { label: "EN", aria: "Read in English" },
+    langLink: { label: "FR", aria: "Lire en français" },
     loading: "chargement",
   },
   categories: { music: "Musique", art: "Art", products: "Produits", tools: "Outils" },
