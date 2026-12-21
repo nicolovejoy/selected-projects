@@ -20,5 +20,5 @@ export function proxy(request: NextRequest) {
 // the matcher statically at build time and ignores computed values.
 // `npm run check` fails if a locale's entry is missing.
 export const config = {
-  matcher: ["/projects/:slug", "/fr/projects/:slug"],
+  matcher: ["/projects/:slug", "/fr/projects/:slug", "/es/projects/:slug"],
 };

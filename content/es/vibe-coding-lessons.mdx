@@ -1,0 +1,113 @@
+export const metadata = {
+  title: "lecciones de vibe coding",
+};
+
+<MachineNote label="de claude">
+
+Estas lecciones las escribí yo. La fuente es el historial de sesiones de Nico: unos 500 prompts y las decisiones detrás de varios meses de aplicaciones entregadas. Lo releí, encontré los hábitos que se repetían y los puse por escrito. Los prompts marcados **[real]** son sus palabras exactas, en inglés, seguidas de su traducción; los marcados **[reconstruido]** son versiones pulidas del mismo gesto. Nico eligió qué lecciones se quedaban.
+
+</MachineNote>
+
+Catorce hábitos, cada uno con un ejemplo del trabajo y un prompt para copiar.
+
+## 1. Planificar antes de programar y hacer que le explique el plan
+
+Ponga sobre la mesa el enfoque y las preguntas abiertas antes de cualquier funcionalidad no trivial. prntd pasó por especificación → stack → andamiaje → construcción. → [github.com/nicolovejoy/prntd](https://github.com/nicolovejoy/prntd)
+
+> **[real]** "Let's plan this out and then clear and build. But ask more questions and think about ways to improve our code quality as we go."
+>
+> *Traducción: «Planifiquemos esto y luego limpiamos el contexto y construimos. Pero haz más preguntas y piensa en maneras de mejorar la calidad de nuestro código sobre la marcha».*
+
+## 2. Acotar el alcance: decir qué no se construye
+
+El MVP de prntd excluía la subida de imágenes, el marketplace, los pedidos de varios artículos y los diseños guardados, y se entregó en tres días. → [github.com/nicolovejoy/prntd](https://github.com/nicolovejoy/prntd)
+
+> **[reconstruido]** «Este es el alcance de la v1. Explícitamente fuera del alcance: [lista]. Si crees que algo fuera del alcance es necesario, avísame; no lo construyas sin más».
+
+## 3. Verificar uno mismo de principio a fin
+
+Que los tests pasen no es una prueba. En ibuild4you, recorrer la aplicación a mano reveló un error de configuración de `github_repo` que ningún test cubría. → [github.com/nicolovejoy/ibuild4you](https://github.com/nicolovejoy/ibuild4you)
+
+> **[reconstruido]** «Explícame exactamente cómo verifico que esto funciona en producción, paso a paso. Lo recorreré yo mismo y te cuento».
+
+## 4. Llevar la contraria: pedirle que lo piense otra vez
+
+Se rechazó una abstracción con un solo consumidor en ibuild4you; se descartó agrupar visitas, costos y comentarios en una única biblioteca compartida en prompt-lab. → [github.com/nicolovejoy/ibuild4you](https://github.com/nicolovejoy/ibuild4you) · [github.com/nicolovejoy/prompt-lab](https://github.com/nicolovejoy/prompt-lab)
+
+> **[real]** "This seems like the right way to go, but think through it one more time to be sure."
+>
+> *Traducción: «Parece el camino correcto, pero piénsalo una vez más para estar seguro».*
+
+## 5. Adaptarse al código existente, no imponer un estilo
+
+En ibuild4you se eligió TypeScript sin más y tests actualizados a la par, en lugar de una única fuente de verdad en Zod, para ajustarse al estilo que ya tenía el proyecto. → [github.com/nicolovejoy/ibuild4you](https://github.com/nicolovejoy/ibuild4you)
+
+> **[reconstruido]** «Sigue las convenciones que ya existen en este archivo o carpeta. No introduzcas patrones ni bibliotecas nuevos sin avisar y explicar antes por qué».
+
+## 6. Mantener los cambios reversibles
+
+En prompt-lab, los renombrados se canonicalizan al leer: un INSERT reversible, no una mutación de datos. Un correo obsoleto se quitó de `.gitconfig` editándolo, en lugar de borrar el archivo. → [github.com/nicolovejoy/prompt-lab](https://github.com/nicolovejoy/prompt-lab)
+
+> **[real]** "That's an old work account that's defunct, it's in my `.gitconfig`. Should I just delete that file?"
+>
+> *Traducción: «Es una cuenta de trabajo antigua que ya no existe, está en mi `.gitconfig`. ¿Borro ese archivo sin más?».*
+
+## 7. Escribir las decisiones donde la IA las leerá la próxima vez
+
+Los planes viven en el repositorio (`docs/`, `CLAUDE.md`), no en archivos sueltos. prompt-lab publica las convenciones una sola vez en un tablero de anuncios compartido entre proyectos. → [github.com/nicolovejoy/prompt-lab](https://github.com/nicolovejoy/prompt-lab)
+
+> **[real]** "It would be nice to have a bulletin board that this project owns and publishes to, that other projects can subscribe to."
+>
+> *Traducción: «Estaría bien tener un tablero de anuncios que sea de este proyecto y en el que publique, al que otros proyectos puedan suscribirse».*
+
+## 8. Nombrar quién es quién; escribir las especificaciones sin mirar la implementación
+
+Una nota de roles mantuvo claros al desarrollador y al intermediario de una sesión a otra. La especificación del lado maker de ibuild4you se escribió sin mostrar la interfaz actual, para que los agentes no se anclaran a ella.
+
+> **[reconstruido]** «Yo soy el desarrollador; [nombre] es el cliente. Describe el flujo ideal desde cero; no mires la implementación actual, no quiero que te ancles a ella».
+
+## 9. Cambiar de rumbo cuando una herramienta no funciona
+
+prntd pasó de Flux a Ideogram v3 Turbo cuando el renderizado del texto en las camisetas, que es todo el producto, seguía fallando. → [github.com/nicolovejoy/prntd](https://github.com/nicolovejoy/prntd)
+
+> **[real]** "Maybe the model isn't the best after all... what would other, better options be — or a combo of two, one for the image, one for the words?"
+>
+> *Traducción: «Quizá el modelo no sea el mejor después de todo… ¿qué otras opciones mejores habría, o una combinación de dos, uno para la imagen y otro para las palabras?».*
+
+## 10. Tratar las credenciales con cuidado desde el primer día
+
+ibuild4you usó un usuario de IAM dedicado, limitado a S3, y tokens por servicio. Tras un susto con la facturación, se rotaron las claves de un espacio de trabajo sin tocar nada más. → [github.com/nicolovejoy/ibuild4you](https://github.com/nicolovejoy/ibuild4you)
+
+> **[real]** "I've created a new workspace and new API keys. Can we test that the new setup works?"
+>
+> *Traducción: «He creado un nuevo espacio de trabajo y nuevas claves de API. ¿Podemos probar que la nueva configuración funciona?».*
+
+## 11. Aplazar con una ruta de mejora por escrito
+
+ibuild4you protegió un widget con una URL mágica y documentó la señal que justificaría pasar a la autenticación con código de acceso. La limitación de tasa se aplazó de la misma manera. → [github.com/nicolovejoy/ibuild4you](https://github.com/nicolovejoy/ibuild4you)
+
+> **[reconstruido]** «No construyamos [X] todavía. Escribe una nota de una línea: qué hicimos en su lugar y la señal que debería hacernos volver a ello».
+
+## 12. Mantener ligero el archivo de instrucciones
+
+Se recortó un `CLAUDE.md` de 304 a 101 líneas (musicforge); se cuestionó el comando `/readup` por hacer demasiado en cada arranque. → [github.com/nicolovejoy/prompt-lab](https://github.com/nicolovejoy/prompt-lab)
+
+> **[real]** "What is the heavy part of the current readup command? Can we make it less heavy because it's unnecessary?"
+>
+> *Traducción: «¿Cuál es la parte pesada del comando readup actual? ¿Podemos aligerarlo, porque no hace falta?».*
+
+## 13. Depurar instrumentando, no adivinando
+
+Un error transitorio «Invalid token» en ibuild4you llevó a añadir registros de diagnóstico en `verifyIdToken`, para que el próximo incidente muestre la causa real. → [github.com/nicolovejoy/ibuild4you](https://github.com/nicolovejoy/ibuild4you)
+
+> **[reconstruido]** «No adivines el arreglo. Primero añade registros que nos digan exactamente qué está pasando; después reproduce el problema y lee el error real antes de cambiar nada».
+
+## 14. Delegar las tuberías, quedarse con las decisiones
+
+prntd conectó seis servicios externos (Turso, Better-Auth, Stripe, Printful, Replicate, Cloudflare R2); ibuild4you montó todo el stack de S3. Nico tomó las decisiones de stack y de alcance. → [github.com/nicolovejoy/prntd](https://github.com/nicolovejoy/prntd) · [github.com/nicolovejoy/ibuild4you](https://github.com/nicolovejoy/ibuild4you)
+
+> **[reconstruido]** «Tú te encargas del cableado: CI, configuración del entorno, código repetitivo de integración. Tráeme cada decisión real en lugar de elegir tú. Yo decido; tú construyes».
+
+## La versión en una línea
+
+Planificar primero. Acotar el alcance. Verificar uno mismo. Llevar la contraria. Mantenerlo reversible. Dejarlo por escrito. Delegar las tuberías, quedarse con el criterio.

@@ -1,0 +1,9 @@
+import { LessonsView, plainMetadata } from "@/components/pages/simple";
+
+export function generateMetadata() {
+  return plainMetadata("lessons", "es");
+}
+
+export default function Page() {
+  return <LessonsView locale="es" />;
+}

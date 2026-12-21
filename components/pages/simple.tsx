@@ -1,6 +1,6 @@
 /**
  * Page bodies shared by every language's routes. Each route file under
- * app/(en), app/(fr)/fr, … is a one-line wrapper that picks a locale.
+ * app/(en), app/(fr)/fr, app/(es)/es, … is a one-line wrapper that picks a locale.
  */
 import Link from "next/link";
 import type { MDXContent } from "mdx/types";
@@ -15,8 +15,10 @@ import { localePath, pageAlternates, type Locale } from "@/lib/i18n";
 
 import AboutEn, { metadata as aboutEnMeta } from "@/content/about.mdx";
 import AboutFr, { metadata as aboutFrMeta } from "@/content/fr/about.mdx";
+import AboutEs, { metadata as aboutEsMeta } from "@/content/es/about.mdx";
 import LessonsEn, { metadata as lessonsEnMeta } from "@/content/vibe-coding-lessons.mdx";
 import LessonsFr, { metadata as lessonsFrMeta } from "@/content/fr/vibe-coding-lessons.mdx";
+import LessonsEs, { metadata as lessonsEsMeta } from "@/content/es/vibe-coding-lessons.mdx";
 
 type Meta = { title: string };
 type Doc = { Body: MDXContent; meta: Meta };
@@ -25,10 +27,12 @@ const docs: Record<"about" | "lessons", Record<Locale, Doc>> = {
   about: {
     en: { Body: AboutEn, meta: aboutEnMeta as Meta },
     fr: { Body: AboutFr, meta: aboutFrMeta as Meta },
+    es: { Body: AboutEs, meta: aboutEsMeta as Meta },
   },
   lessons: {
     en: { Body: LessonsEn, meta: lessonsEnMeta as Meta },
     fr: { Body: LessonsFr, meta: lessonsFrMeta as Meta },
+    es: { Body: LessonsEs, meta: lessonsEsMeta as Meta },
   },
 };
 

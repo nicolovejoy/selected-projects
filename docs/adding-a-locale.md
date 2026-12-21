@@ -1,6 +1,6 @@
 # Adding a language
 
-The locale list is `locales` in `lib/i18n.ts`. English (`defaultLocale`) lives at the unprefixed URLs; every other locale mirrors each route under its prefix and overlays the English content. The example below adds Spanish as `es` under `/es`.
+The locale list is `locales` in `lib/i18n.ts`. English (`defaultLocale`) lives at the unprefixed URLs; every other locale mirrors each route under its prefix and overlays the English content. The examples below are from Spanish (`es` under `/es`), added 2026-12-20 as the third language by following these steps.
 
 Four things make a language: one entry in the locale list, one strings block, one content folder, one route group. Steps 5 and 6 are the imports and literals that cannot be derived. After step 1, `npx tsc --noEmit` and `npm run check` list everything still missing, so the order below is only a suggestion.
 
@@ -30,7 +30,8 @@ Copy `content/fr/` and translate:
 - `home.mdx`, `about.mdx`, `connect.mdx`, `vibe-coding-lessons.mdx`.
 - `projects/<slug>.mdx` for every file in `content/projects/`. Each exports only `metadata = { tagline }` (plus optional `hard`, `facts`) and the translated body; name, status, url and the rest come from the English file.
 - Links inside the MDX point at `/es/...`.
-- Once the translations are in, record that they match the English: `npm run stamp -- es` writes `content/es/source-hashes.json`. `npm run check` fails until every file is stamped, and again whenever an English file changes after its stamp (see "Keeping the French current" in `docs/editing.md`).
+- Once the translations are in, record that they match the English: `npm run stamp -- es` writes `content/es/source-hashes.json`. `npm run check` fails until every file is stamped, and again whenever an English file changes after its stamp (see "Keeping the translations current" in `docs/editing.md`).
+- Write the term choices down as you go, one glossary per language: `docs/es-glossary.md` is the model (English, translation, one-line reason).
 
 ## 4. The route group: `app/(es)/`
 
@@ -55,7 +56,7 @@ tsc fails on a missing block; `npm run check` fails on a missing project import.
 
 ## Derived from the list, nothing to do
 
-- The language switcher (`components/lang-switch.tsx`) renders one link per other locale, side by side with no separator. With three or more languages its look is an open design question (issue #34).
+- The language switcher (`components/lang-switch.tsx`) renders one link per other locale as inline codes on one row, a middle dot between them ("FR · ES"), in the desktop nav and the phone menu. Each added language widens the desktop nav by one code: check that it still fits on one line at 640px wide, where the desktop nav starts.
 - Redirects for retired paths in `next.config.ts`.
 - `og:locale`, `<html lang>`, date and number formatting.
 - Server actions read the form's `locale` field through `parseLocale()`.
@@ -63,11 +64,11 @@ tsc fails on a missing block; `npm run check` fails on a missing project import.
 
 ## Not handled yet
 
-- `e2e/` has French-specific specs only, apart from `hreflang.spec.ts`; add a spec for the new language.
+- `e2e/` has one spec per translated language (`french.spec.ts`, `spanish.spec.ts`), plus `hreflang.spec.ts`; copy one for the new language.
 - There is no sitemap. If one is added, give each entry `hreflangAlternates(path)` as its `alternates.languages`.
 - `og:url` and `metadataBase` (`components/root-shell.tsx`) still use the apex domain, which redirects to `www`; canonical and `hreflang` links use `www`.
 - Emails, the post-sign-in redirect, the OG card and the 404 page for unmatched URLs stay in English (see `docs/editing.md`).
-- prompt-lab's French glossary (`prompt-lab/workflow/localization/fr-glossary.md`) has no counterpart for other languages.
+- The French glossary lives in prompt-lab (`prompt-lab/workflow/localization/fr-glossary.md`); the Spanish one is here (`docs/es-glossary.md`).
 
 ## Verify
 

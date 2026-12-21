@@ -25,6 +25,19 @@ import l6MusicFr, { metadata as l6MusicFrMeta } from "@/content/fr/projects/l6-m
 import bakerylouiseFr, { metadata as bakerylouiseFrMeta } from "@/content/fr/projects/bakerylouise.mdx";
 import selectedProjectsFr, { metadata as selectedProjectsFrMeta } from "@/content/fr/projects/selected-projects.mdx";
 import skitrackFr, { metadata as skitrackFrMeta } from "@/content/fr/projects/skitrack.mdx";
+import musicforgeEs, { metadata as musicforgeEsMeta } from "@/content/es/projects/musicforge.mdx";
+import ibuild4youEs, { metadata as ibuild4youEsMeta } from "@/content/es/projects/ibuild4you.mdx";
+import prntdEs, { metadata as prntdEsMeta } from "@/content/es/projects/prntd.mdx";
+import promptLabEs, { metadata as promptLabEsMeta } from "@/content/es/projects/prompt-lab.mdx";
+import raconteEs, { metadata as raconteEsMeta } from "@/content/es/projects/raconte.mdx";
+import splitRecordingEs, { metadata as splitRecordingEsMeta } from "@/content/es/projects/split-recording.mdx";
+import rocksculptureEs, { metadata as rocksculptureEsMeta } from "@/content/es/projects/rocksculpture.mdx";
+import anomatomEs, { metadata as anomatomEsMeta } from "@/content/es/projects/anomatom.mdx";
+import tidelineEs, { metadata as tidelineEsMeta } from "@/content/es/projects/tideline.mdx";
+import l6MusicEs, { metadata as l6MusicEsMeta } from "@/content/es/projects/l6-music.mdx";
+import bakerylouiseEs, { metadata as bakerylouiseEsMeta } from "@/content/es/projects/bakerylouise.mdx";
+import selectedProjectsEs, { metadata as selectedProjectsEsMeta } from "@/content/es/projects/selected-projects.mdx";
+import skitrackEs, { metadata as skitrackEsMeta } from "@/content/es/projects/skitrack.mdx";
 import { strings } from "@/content/strings";
 import { defaultLocale, type Locale, type TranslatedLocale } from "@/lib/i18n";
 
@@ -118,6 +131,21 @@ const overlays: Record<TranslatedLocale, Record<string, Overlay>> = {
     "bakerylouise": { meta: bakerylouiseFrMeta as OverlayMeta, Body: bakerylouiseFr },
     "selected-projects": { meta: selectedProjectsFrMeta as OverlayMeta, Body: selectedProjectsFr },
     "skitrack": { meta: skitrackFrMeta as OverlayMeta, Body: skitrackFr },
+  },
+  es: {
+    "musicforge": { meta: musicforgeEsMeta as OverlayMeta, Body: musicforgeEs },
+    "anomatom": { meta: anomatomEsMeta as OverlayMeta, Body: anomatomEs },
+    "ibuild4you": { meta: ibuild4youEsMeta as OverlayMeta, Body: ibuild4youEs },
+    "prntd": { meta: prntdEsMeta as OverlayMeta, Body: prntdEs },
+    "prompt-lab": { meta: promptLabEsMeta as OverlayMeta, Body: promptLabEs },
+    "raconte": { meta: raconteEsMeta as OverlayMeta, Body: raconteEs },
+    "l6-music": { meta: l6MusicEsMeta as OverlayMeta, Body: l6MusicEs },
+    "split-recording": { meta: splitRecordingEsMeta as OverlayMeta, Body: splitRecordingEs },
+    "rocksculpture": { meta: rocksculptureEsMeta as OverlayMeta, Body: rocksculptureEs },
+    "tideline": { meta: tidelineEsMeta as OverlayMeta, Body: tidelineEs },
+    "bakerylouise": { meta: bakerylouiseEsMeta as OverlayMeta, Body: bakerylouiseEs },
+    "selected-projects": { meta: selectedProjectsEsMeta as OverlayMeta, Body: selectedProjectsEs },
+    "skitrack": { meta: skitrackEsMeta as OverlayMeta, Body: skitrackEs },
   },
 };
 

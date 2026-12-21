@@ -1,0 +1,7 @@
+export const metadata = {
+  tagline: "Fotos de la preciosa escultura de Stephen Rock, instalada a finales de 2025.",
+};
+
+Un sitio de una sola página en homenaje a una escultura sin título de Stephen Rock, instalada el 30 de diciembre de 2025.
+
+Las fotos están en un bucket de Cloudflare R2 detrás de la CDN de Cloudflare, de modo que cada imagen se guarda en caché en un nodo cercano a quien la ve, en lugar de pedirse a un recurso compartido de iCloud que prefiere devolver un manifiesto y transmitir los originales desde Apple. El tráfico aquí es tan bajo que la ventaja de la caché es ahora más bien teórica, pero fue un experimento divertido y marcó una diferencia real al principio, cuando la página pasaba de mano en mano y cargaba la misma docena de fotos para un flujo de visitantes nuevos.

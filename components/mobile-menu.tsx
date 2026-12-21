@@ -73,7 +73,7 @@ export function MobileMenu({
             <li>
               <LangSwitch
                 locale={locale}
-                className="block rounded-md px-2 py-2 font-mono text-xs tracking-[0.1em] hover:bg-neutral-100"
+                className="rounded-md px-2 py-2 font-mono text-xs tracking-[0.1em] hover:bg-neutral-100"
               />
             </li>
             <li className="mt-1 border-t border-neutral-100 pt-2">
