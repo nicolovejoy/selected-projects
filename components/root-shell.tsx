@@ -3,7 +3,7 @@ import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import Script from "next/script";
 import { Nav, Footer } from "@/components/nav";
 import { strings } from "@/content/strings";
-import { localePath, ogLocale, type Locale } from "@/lib/i18n";
+import { localePath, ogLocale, siteOrigin, type Locale } from "@/lib/i18n";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,19 +22,17 @@ const newsreader = Newsreader({
   style: ["normal", "italic"],
 });
 
-const ORIGIN = "https://pianohouseproject.org";
-
 /** Root-layout metadata for one language. Every root layout calls this. */
 export function rootMetadata(locale: Locale): Metadata {
   const site = strings[locale].site;
   return {
     title: site.title,
     description: site.description,
-    metadataBase: new URL(ORIGIN),
+    metadataBase: new URL(siteOrigin),
     openGraph: {
       title: site.title,
       description: site.description,
-      url: `${ORIGIN}${localePath(locale, "/")}`,
+      url: `${siteOrigin}${localePath(locale, "/")}`,
       siteName: site.title,
       type: "website",
       locale: ogLocale[locale],

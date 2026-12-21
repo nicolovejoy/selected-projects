@@ -66,7 +66,6 @@ tsc fails on a missing block; `npm run check` fails on a missing project import.
 
 - `e2e/` has one spec per translated language (`french.spec.ts`, `spanish.spec.ts`), plus `hreflang.spec.ts`; copy one for the new language.
 - There is no sitemap. If one is added, give each entry `hreflangAlternates(path)` as its `alternates.languages`.
-- `og:url` and `metadataBase` (`components/root-shell.tsx`) still use the apex domain, which redirects to `www`; canonical and `hreflang` links use `www`.
 - Emails, the post-sign-in redirect, the OG card and the 404 page for unmatched URLs stay in English (see `docs/editing.md`).
 - The French glossary lives in prompt-lab (`prompt-lab/workflow/localization/fr-glossary.md`); the Spanish one is here (`docs/es-glossary.md`).
 
